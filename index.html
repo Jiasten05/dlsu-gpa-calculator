@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DLSU Term GPA Calculator</title>
+</head>
+<body>
+  <script id="dlsu-gpa-engine">
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'dlsu-gpa-calculator:v1';
+      const MIN_DL_UNITS = 12;
+      const FIRST_HONORS_MIN = 3.4;
+      const SECOND_HONORS_MIN = 3.0;
+      const MIN_ACADEMIC_GRADE = 2.0;
+      const NUMERIC_GRADES = new Set(['4.0', '3.5', '3.0', '2.5', '2.0', '1.5', '1.0', '0.0']);
+      const GRADE_OPTIONS = [
+        { value: '', label: 'Select grade' },
+        { value: '4.0', label: '4.0 — Excellent' },
+        { value: '3.5', label: '3.5 — Superior' },
+        { value: '3.0', label: '3.0 — Very Good' },
+        { value: '2.5', label: '2.5 — Good' },
+        { value: '2.0', label: '2.0 — Satisfactory' },
+        { value: '1.5', label: '1.5 — Fair' },
+        { value: '1.0', label: '1.0 — Passed' },
+        { value: '0.0', label: '0.0 — Failed' },
+        { value: 'W', label: 'W — Withdrawn' },
+        { value: 'P', label: 'P — Non-acad Pass' },
+        { value: 'F', label: 'F — Non-acad Fail' },
+      ];
+      const VALID_GRADES = new Set(GRADE_OPTIONS.map((o) => o.value));
+
+      let rowSeq = 1;
+
+      function nextId() {
+        return `row-${rowSeq++}`;
+      }
+
+      /**
+       * Parse a course unit entry in [0, 12]. Returns null when empty or invalid.
+       */
+      function parseUnits(value) {
+        if (value === null || value === undefined) return null;
+        const raw = typeof value === 'string' ? value.trim() : String(value).trim();
+        if (raw === '') return null;
+        const num = Number(raw);
+        if (!Number.isFinite(num) || num < 0 || num > 12) return null;
+        return Math.round(num * 100) / 100;
+      }
+
+      /**
+       * Format a unit total without trailing .0 when whole.
+       */
+      function formatUnits(n) {
+        if (!Number.isFinite(n)) return '0';
+        return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+      }
+
+      /**
+       * Compute DLSU-style GPA: truncate/round intermediate to 4 decimals, then round to 3 decimals.
+       */
+      function roundDlsuGpa(raw) {
+        const fourDec = Math.round((raw + Number.EPSILON) * 10000) / 10000;
+        return Math.round((fourDec + Number.EPSILON) * 1000) / 1000;
+      }
+
+      function createRow(overrides = {}) {
+        return {
+          id: typeof overrides.id === 'string' && overrides.id ? overrides.id : nextId(),
+          subject: typeof overrides.subject === 'string' ? overrides.subject : '',
+          units: overrides.units !== undefined && overrides.units !== null ? String(overrides.units) : '3',
+          grade: typeof overrides.grade === 'string' && VALID_GRADES.has(overrides.grade) ? overrides.grade : '',
+        };
+      }
+
+      function createDefaultRows() {
+        return [createRow(), createRow(), createRow()];
+      }
+
+      /**
+       * Compute Term GPA, unit totals, and Dean's List eligibility + criterion breakdown.
+       */
+      function calculateTermGpa(rows) {
+        const safeRows = Array.isArray(rows) ? rows : [];
+        let academicUnits = 0;
+        let totalHonorPoints = 0;
+        let gradedAcademicCount = 0;
+        let withdrawnCount = 0;
+        let nonAcademicPassed = 0;
+        let invalidUnitCount = 0;
+        const lowGradeSubjects = [];
+        const failedNonAcademicSubjects = [];
+
+        safeRows.forEach((row, index) => {
+          if (!row || typeof row !== 'object') return;
+          const grade = typeof row.grade === 'string' ? row.grade.trim() : '';
+          const subjectLabel = (typeof row.subject === 'string' ? row.subject.trim() : '') || `Subject ${index + 1}`;
+          const parsedUnits = parseUnits(row.units);
+
+          if (grade === 'W') {
+            withdrawnCount += 1;
+            return;
+          }
+          if (grade === 'P') {
+            nonAcademicPassed += 1;
+            return;
+          }
+          if (grade === 'F') {
+            failedNonAcademicSubjects.push(subjectLabel);
+            return;
+          }
+
+          if (NUMERIC_GRADES.has(grade)) {
+            if (parsedUnits === null) {
+              invalidUnitCount += 1;
+              return;
+            }
+            const gradeVal = Number(grade);
+            if (parsedUnits > 0) {
+              academicUnits += parsedUnits;
+              totalHonorPoints += parsedUnits * gradeVal;
+              gradedAcademicCount += 1;
+            }
+            if (gradeVal < MIN_ACADEMIC_GRADE) {
+              lowGradeSubjects.push(`${subjectLabel} (${grade})`);
+            }
+          } else if (row.units !== '' && parsedUnits === null) {
+            invalidUnitCount += 1;
+          }
+        });
+
+        const hasAcademicUnits = academicUnits > 0;
+        const gpa = hasAcademicUnits ? roundDlsuGpa(totalHonorPoints / academicUnits) : null;
+        const gpaFormatted = gpa === null ? '—' : gpa.toFixed(3);
+
+        const criteria = buildCriteria({
+          gpa,
+          gpaFormatted,
+          academicUnits,
+          lowGradeSubjects,
+          failedNonAcademicSubjects,
+          nonAcademicPassed,
+        });
+
+        const deansList = resolveDeansList(gpa, academicUnits, criteria, failedNonAcademicSubjects);
+
+        return {
+          gpa,
+          gpaFormatted,
+          academicUnits: Math.round(academicUnits * 100) / 100,
+          totalHonorPoints: Math.round(totalHonorPoints * 10000) / 10000,
+          gradedAcademicCount,
+          withdrawnCount,
+          nonAcademicPassed,
+          nonAcademicFailed: failedNonAcademicSubjects.length,
+          invalidUnitCount,
+          deansList,
+        };
+      }
+
+      function buildCriteria({
+        gpa,
+        gpaFormatted,
+        academicUnits,
+        lowGradeSubjects,
+        failedNonAcademicSubjects,
+        nonAcademicPassed,
+      }) {
+        const gpaCriterion =
+          gpa === null
+            ? { status: 'pending', title: 'Term GPA >= 3.000', detail: 'Enter at least one graded academic subject.' }
+            : gpa >= FIRST_HONORS_MIN
+              ? { status: 'pass', title: 'Term GPA >= 3.400', detail: `${gpaFormatted} meets First Honors (3.400+).` }
+              : gpa >= SECOND_HONORS_MIN
+                ? { status: 'pass', title: 'Term GPA 3.000 - 3.399', detail: `${gpaFormatted} meets Second Honors (3.000 - 3.399).` }
+                : { status: 'fail', title: 'Term GPA >= 3.000', detail: `${gpaFormatted} is below 3.000.` };
+
+        const unitsStr = formatUnits(academicUnits);
+        const unitsCriterion =
+          gpa === null && academicUnits === 0
+            ? { status: 'pending', title: 'At least 12 academic units', detail: '0 of 12 academic units entered.' }
+            : academicUnits >= MIN_DL_UNITS
+              ? { status: 'pass', title: 'At least 12 academic units', detail: `${unitsStr} academic units completed.` }
+              : { status: 'fail', title: 'At least 12 academic units', detail: `${unitsStr} of 12 required academic units.` };
+
+        const floorCriterion =
+          gpa === null && lowGradeSubjects.length === 0
+            ? { status: 'pending', title: 'No academic grade below 2.0', detail: 'Waiting for academic grades.' }
+            : lowGradeSubjects.length === 0
+              ? { status: 'pass', title: 'No academic grade below 2.0', detail: 'All academic grades are 2.0 or higher.' }
+              : { status: 'fail', title: 'No academic grade below 2.0', detail: `Below 2.0 in ${lowGradeSubjects.join(', ')}.` };
+
+        const nonAcadCriterion =
+          failedNonAcademicSubjects.length > 0
+            ? { status: 'fail', title: 'No failed non-academic course', detail: `Failed non-academic: ${failedNonAcademicSubjects.join(', ')}.` }
+            : nonAcademicPassed > 0
+              ? { status: 'pass', title: 'No failed non-academic course', detail: `${nonAcademicPassed} non-academic passed.` }
+              : { status: 'pass', title: 'No failed non-academic course', detail: 'No non-academic failures.' };
+
+        return {
+          gpa: gpaCriterion,
+          units: unitsCriterion,
+          floor: floorCriterion,
+          nonAcademic: nonAcadCriterion,
+        };
+      }
+
+      function resolveDeansList(gpa, academicUnits, criteria, failedNonAcademicSubjects) {
+        if (gpa === null) {
+          if (failedNonAcademicSubjects.length > 0) {
+            return {
+              tier: 'ineligible',
+              label: 'Not Eligible',
+              summary: `Failed non-academic course (${failedNonAcademicSubjects.join(', ')}).`,
+              criteria,
+            };
+          }
+          return {
+            tier: 'pending',
+            label: 'Pending',
+            summary: 'Add your graded academic subjects to check Dean\'s List status.',
+            criteria,
+          };
+        }
+
+        const allStructuralPass =
+          criteria.units.status === 'pass' &&
+          criteria.floor.status === 'pass' &&
+          criteria.nonAcademic.status === 'pass';
+
+        if (allStructuralPass && gpa >= FIRST_HONORS_MIN) {
+          return {
+            tier: 'first',
+            label: 'First Honors',
+            summary: `Meets all First Honors requirements (${gpa.toFixed(3)} GPA, ${formatUnits(academicUnits)} academic units).`,
+            criteria,
+          };
+        }
+
+        if (allStructuralPass && gpa >= SECOND_HONORS_MIN) {
+          return {
+            tier: 'second',
+            label: 'Second Honors',
+            summary: `Meets all Second Honors requirements (${gpa.toFixed(3)} GPA, ${formatUnits(academicUnits)} academic units).`,
+            criteria,
+          };
+        }
+
+        const reasons = [];
+        if (criteria.gpa.status === 'fail') reasons.push('GPA below 3.000');
+        if (criteria.units.status === 'fail') reasons.push('under 12 academic units');
+        if (criteria.floor.status === 'fail') reasons.push('grade below 2.0');
+        if (criteria.nonAcademic.status === 'fail') reasons.push('failed non-academic course');
+
+        return {
+          tier: 'ineligible',
+          label: 'Not Eligible',
+          summary: `Does not qualify: ${reasons.join(', ')}.`,
+          criteria,
+        };
+      }
+
+      function formatPlainTextSummary(rows, result) {
+        const calc = result || calculateTermGpa(rows);
+        const lines = [
+          `DLSU Term GPA Summary`,
+          `Term GPA: ${calc.gpaFormatted}`,
+          `Dean's List: ${calc.deansList.label}`,
+          `Academic Units: ${formatUnits(calc.academicUnits)}`,
+          '',
+          'Subjects:',
+        ];
+
+        const safeRows = Array.isArray(rows) ? rows : [];
+        let printed = 0;
+        safeRows.forEach((row, index) => {
+          if (!row || typeof row !== 'object') return;
+          const subject = (typeof row.subject === 'string' ? row.subject.trim() : '');
+          const grade = (typeof row.grade === 'string' ? row.grade.trim() : '');
+          if (!subject && !grade) return;
+          const label = subject || `Subject ${index + 1}`;
+          if (grade === 'W') {
+            lines.push(`- ${label} — W (Withdrawn)`);
+          } else if (grade === 'P') {
+            lines.push(`- ${label} — P (Non-acad)`);
+          } else if (grade === 'F') {
+            lines.push(`- ${label} — F (Non-acad)`);
+          } else if (grade) {
+            const units = parseUnits(row.units);
+            const unitLabel = units === null ? '?' : formatUnits(units);
+            lines.push(`- ${label} — ${unitLabel} units — ${grade}`);
+          } else {
+            lines.push(`- ${label} — ungraded`);
+          }
+          printed += 1;
+        });
+
+        if (printed === 0) {
+          lines.push('- (none)');
+        }
+        return lines.join('\n');
+      }
+
+      function loadRows(storage, key = STORAGE_KEY) {
+        try {
+          if (!storage || typeof storage.getItem !== 'function') {
+            return createDefaultRows();
+          }
+          const raw = storage.getItem(key);
+          if (!raw) return createDefaultRows();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            return createDefaultRows();
+          }
+          return parsed.map((item) => createRow(item));
+        } catch {
+          return createDefaultRows();
+        }
+      }
+
+      function saveRows(storage, rows, key = STORAGE_KEY) {
+        try {
+          if (!storage || typeof storage.setItem !== 'function') return false;
+          const clean = (Array.isArray(rows) ? rows : []).map((r) => ({
+            id: String(r.id || nextId()),
+            subject: String(r.subject || ''),
+            units: String(r.units ?? ''),
+            grade: String(r.grade || ''),
+          }));
+          storage.setItem(key, JSON.stringify(clean));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      globalThis.DlsuGpaEngine = {
+        STORAGE_KEY,
+        GRADE_OPTIONS,
+        NUMERIC_GRADES,
+        MIN_DL_UNITS,
+        FIRST_HONORS_MIN,
+        SECOND_HONORS_MIN,
+        MIN_ACADEMIC_GRADE,
+        parseUnits,
+        formatUnits,
+        roundDlsuGpa,
+        createRow,
+        createDefaultRows,
+        calculateTermGpa,
+        formatPlainTextSummary,
+        loadRows,
+        saveRows,
+      };
+    })();
+  </script>
+</body>
+</html>
