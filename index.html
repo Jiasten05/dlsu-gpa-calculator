@@ -2,9 +2,768 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DLSU Term GPA Calculator</title>
+  <style>
+    :root {
+      --bg-page: #F4F7F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAF9;
+      --bg-muted: #ECF1EE;
+      --ink-primary: #102018;
+      --ink-secondary: #43574C;
+      --ink-placeholder: #586C61;
+      --border-hairline: #D4DFD8;
+      --border-strong: #B4C6BC;
+      --accent: #006937;
+      --accent-hover: #00522B;
+      --accent-soft: #E7F4EC;
+      --accent-border: #B4DEC6;
+      --accent-ink: #0A5C36;
+      --warn-bg: #FEF4E2;
+      --warn-border: #ECCB96;
+      --warn-ink: #7C4800;
+      --danger-bg: #FDECEB;
+      --danger-border: #F0B9B4;
+      --danger-ink: #9E1C13;
+      --shadow-sheet: 0 1px 2px rgba(16, 32, 24, 0.05), 0 4px 14px rgba(16, 32, 24, 0.03);
+      --radius-sheet: 12px;
+      --radius-control: 8px;
+      --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--ink-primary);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      caret-color: var(--accent);
+      accent-color: var(--accent);
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      background-color: var(--bg-muted);
+    }
+
+    .btn-primary-soft {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary-soft:hover {
+      background-color: #D9EFE2;
+      border-color: #93CEAC;
+    }
+
+    .btn-icon-only {
+      width: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn-icon-only:hover {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    /* Inline status / undo banner */
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--ink-primary);
+      font-size: 0.875rem;
+    }
+
+    .notice-bar[hidden] {
+      display: none;
+    }
+
+    .notice-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-undo {
+      min-height: 30px;
+      padding: 0 11px;
+      font-size: 0.8125rem;
+      border-color: var(--accent-border);
+      background-color: var(--bg-surface);
+      color: var(--accent-ink);
+    }
+
+    /* Main 2-Column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 312px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sheet {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sheet);
+      box-shadow: var(--shadow-sheet);
+    }
+
+    /* Subject Ledger */
+    .ledger-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ledger-header h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .keyboard-hint {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+
+    .ledger-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 78px 180px 36px;
+      gap: 10px;
+      padding: 10px 20px 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .rows-list {
+      padding: 8px 20px;
+    }
+
+    .course-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 78px 180px 36px;
+      gap: 10px;
+      align-items: start;
+      padding: 8px 0;
+      border-bottom: 1px solid #E9EFEA;
+    }
+
+    .course-row:last-child {
+      border-bottom: none;
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .mobile-label {
+      display: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 40px;
+      padding: 7px 11px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 0.9375rem;
+      transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+    }
+
+    .input-control::placeholder {
+      color: var(--ink-placeholder);
+    }
+
+    .input-control:hover {
+      border-color: var(--border-strong);
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 105, 55, 0.14);
+    }
+
+    .input-units {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .input-units[data-excluded="true"] {
+      background-color: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border-style: dashed;
+    }
+
+    .input-control[aria-invalid="true"] {
+      border-color: var(--danger-ink);
+      background-color: var(--danger-bg);
+    }
+
+    .select-grade {
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      height: 40px;
+    }
+
+    .field-note {
+      font-size: 0.75rem;
+      line-height: 1.3;
+      color: var(--ink-secondary);
+    }
+
+    .field-note.is-error {
+      color: var(--danger-ink);
+      font-weight: 600;
+    }
+
+    .row-remove-wrap {
+      padding-top: 2px;
+    }
+
+    .ledger-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+      border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+    }
+
+    .ledger-meta {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Summary & Dean's List Rail */
+    .summary-rail {
+      position: sticky;
+      top: 20px;
+      padding: 20px;
+    }
+
+    .gpa-block {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .gpa-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .gpa-readout-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gpa-value {
+      font-size: 2.5rem;
+      font-weight: 750;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .gpa-scale {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gpa-submeta {
+      margin: 8px 0 0;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dl-block {
+      padding-top: 16px;
+    }
+
+    .dl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .dl-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-muted);
+      color: var(--ink-secondary);
+    }
+
+    .status-pill[data-tier="first"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-ink);
+    }
+
+    .status-pill[data-tier="second"] {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .status-pill[data-tier="ineligible"] {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-ink);
+    }
+
+    .dl-summary {
+      margin: 0 0 14px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .criteria-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .criteria-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #E9EFEA;
+    }
+
+    .criteria-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .criteria-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      background-color: var(--bg-muted);
+      color: var(--ink-secondary);
+    }
+
+    .criteria-item[data-status="pass"] .criteria-icon {
+      background-color: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .criteria-item[data-status="fail"] .criteria-icon {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+    }
+
+    .criteria-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .criteria-detail {
+      margin-top: 2px;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .criteria-item[data-status="fail"] .criteria-detail {
+      color: var(--danger-ink);
+    }
+
+    .rules-footnote {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive Mobile & Tablet Layout */
+    @media (max-width: 959px) {
+      .app-shell {
+        padding: 18px 14px 36px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+
+      .topbar-actions {
+        justify-content: flex-start;
+      }
+
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .summary-rail {
+        position: static;
+        order: -1;
+      }
+
+      .ledger-header {
+        flex-direction: column;
+        gap: 4px;
+        padding: 16px 16px 12px;
+      }
+
+      .ledger-columns {
+        display: none;
+      }
+
+      .rows-list {
+        padding: 6px 16px;
+      }
+
+      .course-row {
+        grid-template-columns: 92px minmax(0, 1fr) 44px;
+        grid-template-areas:
+          "subject subject remove"
+          "units grade grade";
+        gap: 10px;
+        padding: 12px 0;
+      }
+
+      .col-subject { grid-area: subject; }
+      .col-units { grid-area: units; }
+      .col-grade { grid-area: grade; }
+      .col-remove { grid-area: remove; justify-self: end; align-self: end; }
+
+      .mobile-label {
+        display: block;
+      }
+
+      .input-control, .btn {
+        min-height: 44px;
+      }
+
+      .select-grade {
+        height: 44px;
+      }
+
+      .btn-icon-only {
+        width: 44px;
+        min-height: 44px;
+      }
+
+      .input-units {
+        text-align: left;
+      }
+
+      .ledger-footer {
+        padding: 14px 16px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+      }
+      .topbar-actions, .ledger-footer button, .row-remove-wrap, .notice-bar, .keyboard-hint {
+        display: none !important;
+      }
+      .sheet {
+        box-shadow: none;
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 280px;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M9 7h6"/>
+            <path d="M9 11h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>DLSU Term GPA Calculator</h1>
+          <p>Enter your subjects, units, and grades to check your Term GPA and Dean's List eligibility.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="copy-summary-btn" class="btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="copy-summary-label">Copy summary</span>
+        </button>
+        <button type="button" id="reset-btn" class="btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="notice-bar" class="notice-bar" hidden role="status" aria-live="polite">
+      <span id="notice-text"></span>
+      <div class="notice-actions">
+        <button type="button" id="undo-reset-btn" class="btn btn-undo" hidden>Undo</button>
+        <button type="button" id="dismiss-notice-btn" class="btn btn-undo">Dismiss</button>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <section class="sheet" aria-labelledby="subjects-heading">
+        <div class="ledger-header">
+          <h2 id="subjects-heading">Subjects</h2>
+          <span class="keyboard-hint">Press Enter to move across or add a row</span>
+        </div>
+
+        <div class="ledger-columns" aria-hidden="true">
+          <span>Subject</span>
+          <span>Units</span>
+          <span>Grade</span>
+          <span></span>
+        </div>
+
+        <div id="rows-container" class="rows-list"></div>
+
+        <div class="ledger-footer">
+          <button type="button" id="add-row-btn" class="btn btn-primary-soft">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/>
+              <path d="M5 12h14"/>
+            </svg>
+            <span>Add subject</span>
+          </button>
+          <span id="ledger-meta" class="ledger-meta">0 academic units</span>
+        </div>
+      </section>
+
+      <aside class="sheet summary-rail" aria-labelledby="deans-list-heading">
+        <div class="gpa-block">
+          <span class="gpa-label">Term GPA</span>
+          <div class="gpa-readout-row">
+            <output id="gpa-value" class="gpa-value" aria-live="polite">—</output>
+            <span class="gpa-scale">out of 4.000</span>
+          </div>
+          <p id="gpa-submeta" class="gpa-submeta">No graded academic subjects yet</p>
+        </div>
+
+        <div class="dl-block">
+          <div class="dl-header">
+            <h2 id="deans-list-heading">Dean's List</h2>
+            <span id="dl-pill" class="status-pill" data-tier="pending">Pending</span>
+          </div>
+          <p id="dl-summary" class="dl-summary">Add your graded academic subjects to check Dean's List status.</p>
+
+          <ul id="criteria-list" class="criteria-list"></ul>
+
+          <p class="rules-footnote">
+            Based on DLSU undergraduate grading and Dean's List rules. Disciplinary standing is not checked.
+          </p>
+        </div>
+      </aside>
+    </main>
+
+    <div id="live-announcer" class="sr-only" aria-live="polite"></div>
+  </div>
+
   <script id="dlsu-gpa-engine">
     (() => {
       'use strict';
@@ -353,6 +1112,485 @@
         loadRows,
         saveRows,
       };
+    })();
+  </script>
+
+  <script id="dlsu-gpa-app">
+    (() => {
+      'use strict';
+
+      const engine = globalThis.DlsuGpaEngine;
+      const rowsContainer = document.getElementById('rows-container');
+      const addRowBtn = document.getElementById('add-row-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const copyBtn = document.getElementById('copy-summary-btn');
+      const copyLabel = document.getElementById('copy-summary-label');
+      const gpaValueEl = document.getElementById('gpa-value');
+      const gpaSubmetaEl = document.getElementById('gpa-submeta');
+      const ledgerMetaEl = document.getElementById('ledger-meta');
+      const dlPillEl = document.getElementById('dl-pill');
+      const dlSummaryEl = document.getElementById('dl-summary');
+      const criteriaListEl = document.getElementById('criteria-list');
+      const noticeBarEl = document.getElementById('notice-bar');
+      const noticeTextEl = document.getElementById('notice-text');
+      const undoResetBtn = document.getElementById('undo-reset-btn');
+      const dismissNoticeBtn = document.getElementById('dismiss-notice-btn');
+      const announcerEl = document.getElementById('live-announcer');
+
+      function getSafeStorage() {
+        try {
+          return window.localStorage;
+        } catch {
+          return null;
+        }
+      }
+
+      const storage = getSafeStorage();
+      let rows = engine.loadRows(storage);
+      let undoSnapshot = null;
+      let noticeTimer = null;
+      let copyTimer = null;
+
+      function announce(message) {
+        announcerEl.textContent = '';
+        window.setTimeout(() => {
+          announcerEl.textContent = message;
+        }, 20);
+      }
+
+      function persist() {
+        engine.saveRows(storage, rows);
+      }
+
+      function showNotice(message, withUndo = false) {
+        if (noticeTimer) {
+          window.clearTimeout(noticeTimer);
+          noticeTimer = null;
+        }
+        noticeTextEl.textContent = message;
+        undoResetBtn.hidden = !withUndo;
+        noticeBarEl.hidden = false;
+        if (withUndo) {
+          noticeTimer = window.setTimeout(() => {
+            hideNotice();
+            undoSnapshot = null;
+          }, 8000);
+        }
+      }
+
+      function hideNotice() {
+        if (noticeTimer) {
+          window.clearTimeout(noticeTimer);
+          noticeTimer = null;
+        }
+        noticeBarEl.hidden = true;
+        undoResetBtn.hidden = true;
+      }
+
+      function isExcludedGrade(grade) {
+        return grade === 'W' || grade === 'P' || grade === 'F';
+      }
+
+      function createSvgIcon(type) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '13');
+        svg.setAttribute('height', '13');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.5');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        if (type === 'pass') {
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M20 6 9 17l-5-5');
+          svg.appendChild(path);
+        } else if (type === 'fail') {
+          const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p1.setAttribute('d', 'M18 6 6 18');
+          const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p2.setAttribute('d', 'm6 6 12 12');
+          svg.appendChild(p1);
+          svg.appendChild(p2);
+        } else {
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', '12');
+          circle.setAttribute('cy', '12');
+          circle.setAttribute('r', '4');
+          circle.setAttribute('fill', 'currentColor');
+          circle.setAttribute('stroke', 'none');
+          svg.appendChild(circle);
+        }
+        return svg;
+      }
+
+      function createRemoveSvg() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '15');
+        svg.setAttribute('height', '15');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p1.setAttribute('d', 'M18 6 6 18');
+        const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p2.setAttribute('d', 'm6 6 12 12');
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        return svg;
+      }
+
+      function buildRowElement(row, index) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'course-row';
+        rowEl.dataset.rowId = row.id;
+
+        const rowNum = index + 1;
+
+        // Subject field
+        const subjectWrap = document.createElement('div');
+        subjectWrap.className = 'field-wrap col-subject';
+        const subjectMobileLabel = document.createElement('label');
+        subjectMobileLabel.className = 'mobile-label';
+        subjectMobileLabel.htmlFor = `subject-${row.id}`;
+        subjectMobileLabel.textContent = 'Subject';
+        const subjectInput = document.createElement('input');
+        subjectInput.type = 'text';
+        subjectInput.id = `subject-${row.id}`;
+        subjectInput.className = 'input-control input-subject';
+        subjectInput.placeholder = 'e.g. CCPROG1';
+        subjectInput.autocomplete = 'off';
+        subjectInput.maxLength = 40;
+        subjectInput.value = row.subject;
+        subjectInput.setAttribute('aria-label', `Subject name for row ${rowNum}`);
+        subjectWrap.append(subjectMobileLabel, subjectInput);
+
+        // Units field
+        const unitsWrap = document.createElement('div');
+        unitsWrap.className = 'field-wrap col-units';
+        const unitsMobileLabel = document.createElement('label');
+        unitsMobileLabel.className = 'mobile-label';
+        unitsMobileLabel.htmlFor = `units-${row.id}`;
+        unitsMobileLabel.textContent = 'Units';
+        const unitsInput = document.createElement('input');
+        unitsInput.type = 'number';
+        unitsInput.id = `units-${row.id}`;
+        unitsInput.className = 'input-control input-units';
+        unitsInput.min = '0';
+        unitsInput.max = '12';
+        unitsInput.step = '0.5';
+        unitsInput.inputMode = 'decimal';
+        unitsInput.placeholder = '3';
+        unitsInput.value = row.units;
+        unitsInput.setAttribute('aria-label', `Units for row ${rowNum}`);
+
+        const unitsNote = document.createElement('span');
+        unitsNote.className = 'field-note';
+        unitsNote.hidden = true;
+        unitsWrap.append(unitsMobileLabel, unitsInput, unitsNote);
+
+        // Grade field
+        const gradeWrap = document.createElement('div');
+        gradeWrap.className = 'field-wrap col-grade';
+        const gradeMobileLabel = document.createElement('label');
+        gradeMobileLabel.className = 'mobile-label';
+        gradeMobileLabel.htmlFor = `grade-${row.id}`;
+        gradeMobileLabel.textContent = 'Grade';
+        const gradeSelect = document.createElement('select');
+        gradeSelect.id = `grade-${row.id}`;
+        gradeSelect.className = 'input-control select-grade';
+        gradeSelect.setAttribute('aria-label', `Grade for row ${rowNum}`);
+        engine.GRADE_OPTIONS.forEach((opt) => {
+          const optionEl = document.createElement('option');
+          optionEl.value = opt.value;
+          optionEl.textContent = opt.label;
+          gradeSelect.appendChild(optionEl);
+        });
+        gradeSelect.value = row.grade;
+        gradeWrap.append(gradeMobileLabel, gradeSelect);
+
+        // Remove button
+        const removeWrap = document.createElement('div');
+        removeWrap.className = 'row-remove-wrap col-remove';
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-icon-only';
+        removeBtn.setAttribute('aria-label', `Remove row ${rowNum}`);
+        removeBtn.title = 'Remove subject';
+        removeBtn.appendChild(createRemoveSvg());
+        removeWrap.appendChild(removeBtn);
+
+        rowEl.append(subjectWrap, unitsWrap, gradeWrap, removeWrap);
+
+        // Update visual state of units input
+        syncUnitsState(row, unitsInput, unitsNote);
+
+        // Event wiring
+        subjectInput.addEventListener('input', () => {
+          row.subject = subjectInput.value;
+          persist();
+          renderSummary();
+        });
+
+        unitsInput.addEventListener('input', () => {
+          row.units = unitsInput.value;
+          syncUnitsState(row, unitsInput, unitsNote);
+          persist();
+          renderSummary();
+        });
+
+        gradeSelect.addEventListener('change', () => {
+          row.grade = gradeSelect.value;
+          syncUnitsState(row, unitsInput, unitsNote);
+          persist();
+          renderSummary();
+        });
+
+        subjectInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            unitsInput.focus();
+            unitsInput.select();
+          }
+        });
+
+        unitsInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeSelect.focus();
+          }
+        });
+
+        gradeSelect.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const currentIndex = rows.findIndex((r) => r.id === row.id);
+            if (currentIndex === rows.length - 1) {
+              addRowAndFocus();
+            } else {
+              const nextSubject = rowsContainer.querySelector(`#subject-${rows[currentIndex + 1].id}`);
+              if (nextSubject) nextSubject.focus();
+            }
+          }
+        });
+
+        removeBtn.addEventListener('click', () => {
+          removeRow(row.id);
+        });
+
+        return rowEl;
+      }
+
+      function syncUnitsState(row, unitsInput, unitsNote) {
+        const excluded = isExcludedGrade(row.grade);
+        unitsInput.dataset.excluded = excluded ? 'true' : 'false';
+
+        const trimmed = String(row.units ?? '').trim();
+        const valid = trimmed === '' || engine.parseUnits(trimmed) !== null;
+
+        if (!valid && !excluded) {
+          unitsInput.setAttribute('aria-invalid', 'true');
+          unitsNote.textContent = 'Use 0 to 12 units';
+          unitsNote.className = 'field-note is-error';
+          unitsNote.hidden = false;
+        } else if (excluded) {
+          unitsInput.removeAttribute('aria-invalid');
+          unitsNote.textContent = 'Excluded from GPA';
+          unitsNote.className = 'field-note';
+          unitsNote.hidden = false;
+        } else {
+          unitsInput.removeAttribute('aria-invalid');
+          unitsNote.textContent = '';
+          unitsNote.hidden = true;
+        }
+      }
+
+      function renderRows() {
+        const fragment = document.createDocumentFragment();
+        rows.forEach((row, index) => {
+          fragment.appendChild(buildRowElement(row, index));
+        });
+        rowsContainer.replaceChildren(fragment);
+      }
+
+      function renderSummary() {
+        const result = engine.calculateTermGpa(rows);
+        gpaValueEl.textContent = result.gpaFormatted;
+
+        const unitsText = `${engine.formatUnits(result.academicUnits)} academic unit${result.academicUnits === 1 ? '' : 's'}`;
+        if (result.gradedAcademicCount === 0 && result.withdrawnCount === 0 && result.nonAcademicPassed === 0 && result.nonAcademicFailed === 0) {
+          gpaSubmetaEl.textContent = 'No graded academic subjects yet';
+          ledgerMetaEl.textContent = '0 academic units';
+        } else {
+          const parts = [
+            unitsText,
+            `${result.gradedAcademicCount} graded`,
+          ];
+          if (result.withdrawnCount > 0) parts.push(`${result.withdrawnCount} withdrawn`);
+          const nonAcadTotal = result.nonAcademicPassed + result.nonAcademicFailed;
+          if (nonAcadTotal > 0) parts.push(`${nonAcadTotal} non-acad`);
+          const joined = parts.join(' · ');
+          gpaSubmetaEl.textContent = joined;
+          ledgerMetaEl.textContent = `${unitsText} · ${rows.length} row${rows.length === 1 ? '' : 's'}`;
+        }
+
+        dlPillEl.dataset.tier = result.deansList.tier;
+        dlPillEl.textContent = result.deansList.label;
+        dlSummaryEl.textContent = result.deansList.summary;
+
+        const criteriaOrder = [
+          result.deansList.criteria.gpa,
+          result.deansList.criteria.units,
+          result.deansList.criteria.floor,
+          result.deansList.criteria.nonAcademic,
+        ];
+
+        const criteriaFrag = document.createDocumentFragment();
+        criteriaOrder.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'criteria-item';
+          li.dataset.status = item.status;
+
+          const iconWrap = document.createElement('span');
+          iconWrap.className = 'criteria-icon';
+          iconWrap.appendChild(createSvgIcon(item.status));
+
+          const textWrap = document.createElement('div');
+          const titleEl = document.createElement('div');
+          titleEl.className = 'criteria-title';
+          titleEl.textContent = item.title;
+
+          const detailEl = document.createElement('div');
+          detailEl.className = 'criteria-detail';
+          detailEl.textContent = item.detail;
+
+          textWrap.append(titleEl, detailEl);
+          li.append(iconWrap, textWrap);
+          criteriaFrag.appendChild(li);
+        });
+        criteriaListEl.replaceChildren(criteriaFrag);
+      }
+
+      function addRowAndFocus() {
+        const newRow = engine.createRow();
+        rows.push(newRow);
+        persist();
+        const rowEl = buildRowElement(newRow, rows.length - 1);
+        rowsContainer.appendChild(rowEl);
+        renderSummary();
+        const subjectInput = document.getElementById(`subject-${newRow.id}`);
+        if (subjectInput) subjectInput.focus();
+      }
+
+      function removeRow(id) {
+        if (rows.length <= 1) {
+          rows = [engine.createRow()];
+          persist();
+          renderRows();
+          renderSummary();
+          const firstSubject = document.getElementById(`subject-${rows[0].id}`);
+          if (firstSubject) firstSubject.focus();
+          announce('Cleared the last row.');
+          return;
+        }
+        const index = rows.findIndex((r) => r.id === id);
+        if (index === -1) return;
+        rows.splice(index, 1);
+        persist();
+        renderRows();
+        renderSummary();
+        const focusIndex = Math.min(index, rows.length - 1);
+        const target = document.getElementById(`subject-${rows[focusIndex].id}`);
+        if (target) target.focus();
+        announce('Subject row removed.');
+      }
+
+      async function copySummary() {
+        const result = engine.calculateTermGpa(rows);
+        const text = engine.formatPlainTextSummary(rows, result);
+        let copied = false;
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          document.body.removeChild(area);
+        }
+
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyLabel.textContent = copied ? 'Copied' : 'Copy failed';
+        announce(copied ? 'Summary copied to clipboard.' : 'Could not copy summary.');
+        copyTimer = window.setTimeout(() => {
+          copyLabel.textContent = 'Copy summary';
+        }, 2000);
+      }
+
+      function handleReset() {
+        const hasAnyInput = rows.some((r) => r.subject.trim() !== '' || r.grade !== '' || r.units !== '3');
+        if (!hasAnyInput) {
+          rows = engine.createDefaultRows();
+          persist();
+          renderRows();
+          renderSummary();
+          showNotice('Already cleared to 3 blank rows.');
+          return;
+        }
+        undoSnapshot = rows.map((r) => ({ ...r }));
+        rows = engine.createDefaultRows();
+        persist();
+        renderRows();
+        renderSummary();
+        showNotice('Cleared subjects.', true);
+        const firstSubject = document.getElementById(`subject-${rows[0].id}`);
+        if (firstSubject) firstSubject.focus();
+      }
+
+      function handleUndoReset() {
+        if (!undoSnapshot) return;
+        rows = undoSnapshot.map((r) => engine.createRow(r));
+        undoSnapshot = null;
+        persist();
+        renderRows();
+        renderSummary();
+        hideNotice();
+        announce('Restored previous subjects.');
+      }
+
+      addRowBtn.addEventListener('click', addRowAndFocus);
+      resetBtn.addEventListener('click', handleReset);
+      copyBtn.addEventListener('click', copySummary);
+      undoResetBtn.addEventListener('click', handleUndoReset);
+      dismissNoticeBtn.addEventListener('click', () => {
+        hideNotice();
+        undoSnapshot = null;
+      });
+
+      renderRows();
+      renderSummary();
     })();
   </script>
 </body>
