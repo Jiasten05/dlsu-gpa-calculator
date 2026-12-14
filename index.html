@@ -152,6 +152,17 @@
       background-color: var(--bg-muted);
     }
 
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
     .btn-primary-soft {
       background-color: var(--accent-soft);
       border-color: var(--accent-border);
@@ -257,10 +268,8 @@
       padding: 10px 20px 8px;
       border-bottom: 1px solid var(--border-hairline);
       background-color: var(--bg-subtle);
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 0.8125rem;
+      font-weight: 600;
       color: var(--ink-secondary);
     }
 
@@ -390,12 +399,10 @@
 
     .gpa-label {
       display: block;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 0.875rem;
+      font-weight: 600;
       color: var(--ink-secondary);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .gpa-readout-row {
@@ -425,6 +432,211 @@
       font-size: 0.875rem;
       color: var(--ink-secondary);
       font-variant-numeric: tabular-nums;
+    }
+
+    /* See Calculation Disclosure */
+    .btn-calc-toggle {
+      margin-top: 12px;
+      width: 100%;
+      justify-content: space-between;
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 0.8125rem;
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-calc-toggle svg {
+      transition: transform 160ms ease;
+    }
+
+    .btn-calc-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .calc-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+      font-size: 0.8125rem;
+      color: var(--ink-primary);
+    }
+
+    .calc-panel[hidden] {
+      display: none;
+    }
+
+    .calc-formula {
+      margin: 0 0 8px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .calc-empty-note {
+      margin: 0;
+      color: var(--ink-secondary);
+    }
+
+    .calc-section-title {
+      margin: 0 0 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .calc-rows {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-row-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px dashed #DCE5DF;
+    }
+
+    .calc-row-item:last-child {
+      border-bottom: none;
+    }
+
+    .calc-row-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .calc-row-math {
+      flex-shrink: 0;
+      color: var(--ink-secondary);
+    }
+
+    .calc-totals {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calc-total-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink-secondary);
+    }
+
+    .calc-total-line strong {
+      color: var(--ink-primary);
+    }
+
+    .calc-excluded {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .calc-excluded-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      color: var(--ink-secondary);
+      display: grid;
+      gap: 3px;
+    }
+
+    .calc-verdict-note {
+      margin: 10px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    /* Receipt Preview Dialog */
+    .receipt-dialog {
+      width: min(490px, calc(100vw - 24px));
+      max-height: calc(100vh - 28px);
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 20px 44px rgba(16, 32, 24, 0.22);
+      overflow: hidden;
+    }
+
+    .receipt-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .receipt-dialog::backdrop {
+      background-color: rgba(16, 32, 24, 0.45);
+    }
+
+    .receipt-dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .receipt-dialog-header h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 700;
+    }
+
+    .receipt-controls {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+      display: grid;
+      gap: 6px;
+    }
+
+    .receipt-controls label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .receipt-stage {
+      padding: 16px 18px;
+      background-color: #E7EFEA;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    #receipt-canvas {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    .receipt-dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
     }
 
     .dl-block {
@@ -577,6 +789,7 @@
 
       .topbar-actions {
         justify-content: flex-start;
+        flex-wrap: wrap;
       }
 
       .workspace {
@@ -652,7 +865,7 @@
       body {
         background: #FFFFFF;
       }
-      .topbar-actions, .ledger-footer button, .row-remove-wrap, .notice-bar, .keyboard-hint {
+      .topbar-actions, .ledger-footer button, .row-remove-wrap, .notice-bar, .keyboard-hint, .btn-calc-toggle {
         display: none !important;
       }
       .sheet {
@@ -660,6 +873,30 @@
       }
       .workspace {
         grid-template-columns: minmax(0, 1fr) 280px;
+      }
+      body.printing-receipt .app-shell {
+        display: none !important;
+      }
+      body.printing-receipt .receipt-dialog {
+        position: static;
+        width: auto;
+        max-height: none;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+      body.printing-receipt .receipt-dialog-header,
+      body.printing-receipt .receipt-controls,
+      body.printing-receipt .receipt-dialog-footer {
+        display: none !important;
+      }
+      body.printing-receipt .receipt-stage {
+        background: #FFFFFF;
+        padding: 0;
+        overflow: visible;
+      }
+      body.printing-receipt #receipt-canvas {
+        max-width: 420px;
       }
     }
   </style>
@@ -682,6 +919,15 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" id="receipt-btn" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/>
+            <path d="M8 8h8"/>
+            <path d="M8 12h8"/>
+            <path d="M8 16h5"/>
+          </svg>
+          <span>Receipt JPEG</span>
+        </button>
         <button type="button" id="copy-summary-btn" class="btn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -743,6 +989,13 @@
             <span class="gpa-scale">out of 4.000</span>
           </div>
           <p id="gpa-submeta" class="gpa-submeta">No graded academic subjects yet</p>
+          <button type="button" id="toggle-calc-btn" class="btn btn-calc-toggle" aria-expanded="false" aria-controls="calc-panel">
+            <span id="toggle-calc-label">See calculation</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div id="calc-panel" class="calc-panel" hidden></div>
         </div>
 
         <div class="dl-block">
@@ -761,6 +1014,44 @@
       </aside>
     </main>
 
+    <dialog id="receipt-dialog" class="receipt-dialog" aria-labelledby="receipt-dialog-title">
+      <div class="receipt-dialog-header">
+        <h2 id="receipt-dialog-title">Term GPA receipt</h2>
+        <button type="button" id="close-receipt-x" class="btn btn-icon-only" aria-label="Close receipt preview" title="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="receipt-controls">
+        <label for="receipt-term-input">Term label (optional)</label>
+        <input type="text" id="receipt-term-input" class="input-control" placeholder="e.g. Term 1, AY 2026-2027" maxlength="36" autocomplete="off">
+      </div>
+      <div class="receipt-stage">
+        <canvas id="receipt-canvas" width="840" height="1040" aria-label="Preview of DLSU Term GPA receipt"></canvas>
+      </div>
+      <div class="receipt-dialog-footer">
+        <button type="button" id="close-receipt-btn" class="btn">Close</button>
+        <button type="button" id="print-receipt-btn" class="btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h12v7"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Print receipt</span>
+        </button>
+        <button type="button" id="download-jpeg-btn" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="download-jpeg-label">Download JPEG</span>
+        </button>
+      </div>
+    </dialog>
+
     <div id="live-announcer" class="sr-only" aria-live="polite"></div>
   </div>
 
@@ -776,17 +1067,17 @@
       const NUMERIC_GRADES = new Set(['4.0', '3.5', '3.0', '2.5', '2.0', '1.5', '1.0', '0.0']);
       const GRADE_OPTIONS = [
         { value: '', label: 'Select grade' },
-        { value: '4.0', label: '4.0 — Excellent' },
-        { value: '3.5', label: '3.5 — Superior' },
-        { value: '3.0', label: '3.0 — Very Good' },
-        { value: '2.5', label: '2.5 — Good' },
-        { value: '2.0', label: '2.0 — Satisfactory' },
-        { value: '1.5', label: '1.5 — Fair' },
-        { value: '1.0', label: '1.0 — Passed' },
-        { value: '0.0', label: '0.0 — Failed' },
-        { value: 'W', label: 'W — Withdrawn' },
-        { value: 'P', label: 'P — Non-acad Pass' },
-        { value: 'F', label: 'F — Non-acad Fail' },
+        { value: '4.0', label: '4.0 (Excellent)' },
+        { value: '3.5', label: '3.5 (Superior)' },
+        { value: '3.0', label: '3.0 (Very Good)' },
+        { value: '2.5', label: '2.5 (Good)' },
+        { value: '2.0', label: '2.0 (Satisfactory)' },
+        { value: '1.5', label: '1.5 (Fair)' },
+        { value: '1.0', label: '1.0 (Passed)' },
+        { value: '0.0', label: '0.0 (Failed)' },
+        { value: 'W', label: 'W (Withdrawn)' },
+        { value: 'P', label: 'P (Non-acad Pass)' },
+        { value: 'F', label: 'F (Non-acad Fail)' },
       ];
       const VALID_GRADES = new Set(GRADE_OPTIONS.map((o) => o.value));
 
@@ -850,48 +1141,75 @@
         let invalidUnitCount = 0;
         const lowGradeSubjects = [];
         const failedNonAcademicSubjects = [];
+        const academicItems = [];
+        const excludedItems = [];
+        let lowestAcademicGrade = null;
 
         safeRows.forEach((row, index) => {
           if (!row || typeof row !== 'object') return;
           const grade = typeof row.grade === 'string' ? row.grade.trim() : '';
-          const subjectLabel = (typeof row.subject === 'string' ? row.subject.trim() : '') || `Subject ${index + 1}`;
+          const rawSubject = typeof row.subject === 'string' ? row.subject.trim() : '';
+          const subjectLabel = rawSubject || `Subject ${index + 1}`;
           const parsedUnits = parseUnits(row.units);
 
           if (grade === 'W') {
             withdrawnCount += 1;
+            excludedItems.push({ subject: subjectLabel, unitsRaw: String(row.units ?? ''), grade, reason: 'Withdrawn' });
             return;
           }
           if (grade === 'P') {
             nonAcademicPassed += 1;
+            excludedItems.push({ subject: subjectLabel, unitsRaw: String(row.units ?? ''), grade, reason: 'Non-academic pass' });
             return;
           }
           if (grade === 'F') {
             failedNonAcademicSubjects.push(subjectLabel);
+            excludedItems.push({ subject: subjectLabel, unitsRaw: String(row.units ?? ''), grade, reason: 'Non-academic fail' });
             return;
           }
 
           if (NUMERIC_GRADES.has(grade)) {
             if (parsedUnits === null) {
               invalidUnitCount += 1;
+              excludedItems.push({ subject: subjectLabel, unitsRaw: String(row.units ?? ''), grade, reason: 'Invalid units' });
               return;
             }
             const gradeVal = Number(grade);
             if (parsedUnits > 0) {
+              const honorPoints = Math.round(parsedUnits * gradeVal * 10000) / 10000;
               academicUnits += parsedUnits;
-              totalHonorPoints += parsedUnits * gradeVal;
+              totalHonorPoints += honorPoints;
               gradedAcademicCount += 1;
+              if (lowestAcademicGrade === null || gradeVal < lowestAcademicGrade) {
+                lowestAcademicGrade = gradeVal;
+              }
+              academicItems.push({
+                subject: subjectLabel,
+                units: parsedUnits,
+                unitsFormatted: formatUnits(parsedUnits),
+                grade,
+                gradeValue: gradeVal,
+                honorPoints,
+                honorPointsFormatted: honorPoints.toFixed(2),
+              });
+            } else {
+              excludedItems.push({ subject: subjectLabel, unitsRaw: String(row.units ?? ''), grade, reason: 'Zero units' });
             }
             if (gradeVal < MIN_ACADEMIC_GRADE) {
               lowGradeSubjects.push(`${subjectLabel} (${grade})`);
             }
           } else if (row.units !== '' && parsedUnits === null) {
             invalidUnitCount += 1;
+            excludedItems.push({ subject: subjectLabel, unitsRaw: String(row.units ?? ''), grade, reason: 'Invalid units' });
           }
         });
 
         const hasAcademicUnits = academicUnits > 0;
-        const gpa = hasAcademicUnits ? roundDlsuGpa(totalHonorPoints / academicUnits) : null;
+        const rawQuotient = hasAcademicUnits ? totalHonorPoints / academicUnits : null;
+        const fourDec = rawQuotient === null ? null : Math.round((rawQuotient + Number.EPSILON) * 10000) / 10000;
+        const gpa = hasAcademicUnits ? roundDlsuGpa(rawQuotient) : null;
         const gpaFormatted = gpa === null ? '—' : gpa.toFixed(3);
+        const fourDecimalFormatted = fourDec === null ? '—' : fourDec.toFixed(4);
 
         const criteria = buildCriteria({
           gpa,
@@ -903,6 +1221,15 @@
         });
 
         const deansList = resolveDeansList(gpa, academicUnits, criteria, failedNonAcademicSubjects);
+        const breakdown = {
+          academicItems,
+          excludedItems,
+          rawQuotient,
+          fourDecimalFormatted,
+          threeDecimalFormatted: gpaFormatted,
+          lowestAcademicGrade,
+          verdictExplanation: deansList.summary,
+        };
 
         return {
           gpa,
@@ -915,6 +1242,7 @@
           nonAcademicFailed: failedNonAcademicSubjects.length,
           invalidUnitCount,
           deansList,
+          breakdown,
         };
       }
 
@@ -1094,6 +1422,118 @@
         }
       }
 
+      function generateBarcodeBars(seedText) {
+        let hash = 2166136261;
+        for (let i = 0; i < seedText.length; i += 1) {
+          hash ^= seedText.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const bars = [1, 0, 1, 0, 1];
+        for (let i = 0; i < 42; i += 1) {
+          hash ^= (hash << 13);
+          hash ^= (hash >>> 17);
+          hash ^= (hash << 5);
+          const bit = (hash >>> 0) % 2;
+          bars.push(bit);
+        }
+        bars.push(1, 0, 1, 0, 1);
+        return bars;
+      }
+
+      function formatReceiptTimestamp(date) {
+        const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        const mon = months[d.getMonth()];
+        const day = String(d.getDate()).padStart(2, '0');
+        const year = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${mon} ${day}, ${year} ${hh}:${mm}`;
+      }
+
+      function buildReceiptModel(rows, result, options = {}) {
+        const calc = result || calculateTermGpa(rows);
+        const safeRows = Array.isArray(rows) ? rows : [];
+        const termLabelRaw = typeof options.termLabel === 'string' ? options.termLabel.trim() : '';
+        const termLabel = termLabelRaw || 'Current Term';
+        const timestampText = formatReceiptTimestamp(options.generatedAt);
+
+        const items = [];
+        safeRows.forEach((row, index) => {
+          if (!row || typeof row !== 'object') return;
+          const rawSubject = typeof row.subject === 'string' ? row.subject.trim() : '';
+          const grade = typeof row.grade === 'string' ? row.grade.trim() : '';
+          if (!rawSubject && !grade) return;
+          const subject = rawSubject || `Subject ${index + 1}`;
+          const parsedUnits = parseUnits(row.units);
+
+          if (grade === 'W') {
+            items.push({ subject, unitsText: '-', gradeText: 'W', ptsText: 'WDRN', included: false });
+          } else if (grade === 'P') {
+            items.push({ subject, unitsText: '-', gradeText: 'P', ptsText: 'PASS', included: false });
+          } else if (grade === 'F') {
+            items.push({ subject, unitsText: '-', gradeText: 'F', ptsText: 'FAIL', included: false });
+          } else if (NUMERIC_GRADES.has(grade) && parsedUnits !== null && parsedUnits > 0) {
+            const pts = Math.round(parsedUnits * Number(grade) * 10000) / 10000;
+            items.push({
+              subject,
+              unitsText: formatUnits(parsedUnits),
+              gradeText: grade,
+              ptsText: pts.toFixed(2),
+              included: true,
+            });
+          } else if (grade) {
+            items.push({
+              subject,
+              unitsText: parsedUnits === null ? '?' : formatUnits(parsedUnits),
+              gradeText: grade,
+              ptsText: 'SKIP',
+              included: false,
+            });
+          } else {
+            items.push({
+              subject,
+              unitsText: parsedUnits === null ? '-' : formatUnits(parsedUnits),
+              gradeText: '-',
+              ptsText: 'PEND',
+              included: false,
+            });
+          }
+        });
+
+        const gpaDigits = calc.gpa === null ? '0000' : calc.gpaFormatted.replace('.', '');
+        const unitsCode = formatUnits(calc.academicUnits).replace('.', '');
+        const receiptNumber = `DLSU-${gpaDigits}-${unitsCode}U-${items.length}`;
+        const barcodeSeed = `${receiptNumber}|${termLabel}|${calc.totalHonorPoints}`;
+        const barcodeBars = generateBarcodeBars(barcodeSeed);
+
+        const criteria = calc.deansList.criteria;
+        const criteriaLines = [
+          { status: criteria.gpa.status, text: `GPA: ${criteria.gpa.detail}` },
+          { status: criteria.units.status, text: `Units: ${criteria.units.detail}` },
+          { status: criteria.floor.status, text: `Floor: ${criteria.floor.detail}` },
+          { status: criteria.nonAcademic.status, text: `Non-acad: ${criteria.nonAcademic.detail}` },
+        ];
+
+        return {
+          title: 'DE LA SALLE UNIVERSITY',
+          subtitle: "TERM GPA & DEAN'S LIST RECEIPT",
+          termLabel,
+          timestampText,
+          receiptNumber,
+          items,
+          totalHonorPointsFormatted: calc.totalHonorPoints.toFixed(2),
+          academicUnitsFormatted: formatUnits(calc.academicUnits),
+          rawFourDecFormatted: calc.breakdown.fourDecimalFormatted,
+          gpaFormatted: calc.gpaFormatted,
+          stampLabel: calc.deansList.label,
+          stampTier: calc.deansList.tier,
+          criteriaLines,
+          barcodeSeed,
+          barcodeBars,
+        };
+      }
+
       globalThis.DlsuGpaEngine = {
         STORAGE_KEY,
         GRADE_OPTIONS,
@@ -1108,6 +1548,7 @@
         createRow,
         createDefaultRows,
         calculateTermGpa,
+        buildReceiptModel,
         formatPlainTextSummary,
         loadRows,
         saveRows,
@@ -1122,11 +1563,15 @@
       const engine = globalThis.DlsuGpaEngine;
       const rowsContainer = document.getElementById('rows-container');
       const addRowBtn = document.getElementById('add-row-btn');
+      const receiptBtn = document.getElementById('receipt-btn');
       const resetBtn = document.getElementById('reset-btn');
       const copyBtn = document.getElementById('copy-summary-btn');
       const copyLabel = document.getElementById('copy-summary-label');
       const gpaValueEl = document.getElementById('gpa-value');
       const gpaSubmetaEl = document.getElementById('gpa-submeta');
+      const toggleCalcBtn = document.getElementById('toggle-calc-btn');
+      const toggleCalcLabel = document.getElementById('toggle-calc-label');
+      const calcPanelEl = document.getElementById('calc-panel');
       const ledgerMetaEl = document.getElementById('ledger-meta');
       const dlPillEl = document.getElementById('dl-pill');
       const dlSummaryEl = document.getElementById('dl-summary');
@@ -1135,6 +1580,14 @@
       const noticeTextEl = document.getElementById('notice-text');
       const undoResetBtn = document.getElementById('undo-reset-btn');
       const dismissNoticeBtn = document.getElementById('dismiss-notice-btn');
+      const receiptDialog = document.getElementById('receipt-dialog');
+      const closeReceiptX = document.getElementById('close-receipt-x');
+      const closeReceiptBtn = document.getElementById('close-receipt-btn');
+      const printReceiptBtn = document.getElementById('print-receipt-btn');
+      const downloadJpegBtn = document.getElementById('download-jpeg-btn');
+      const downloadJpegLabel = document.getElementById('download-jpeg-label');
+      const receiptTermInput = document.getElementById('receipt-term-input');
+      const receiptCanvas = document.getElementById('receipt-canvas');
       const announcerEl = document.getElementById('live-announcer');
 
       function getSafeStorage() {
@@ -1150,6 +1603,9 @@
       let undoSnapshot = null;
       let noticeTimer = null;
       let copyTimer = null;
+      let downloadTimer = null;
+      let calcOpen = false;
+      let receiptOpener = null;
 
       function announce(message) {
         announcerEl.textContent = '';
@@ -1435,10 +1891,11 @@
           if (result.withdrawnCount > 0) parts.push(`${result.withdrawnCount} withdrawn`);
           const nonAcadTotal = result.nonAcademicPassed + result.nonAcademicFailed;
           if (nonAcadTotal > 0) parts.push(`${nonAcadTotal} non-acad`);
-          const joined = parts.join(' · ');
-          gpaSubmetaEl.textContent = joined;
-          ledgerMetaEl.textContent = `${unitsText} · ${rows.length} row${rows.length === 1 ? '' : 's'}`;
+          gpaSubmetaEl.textContent = parts.join(', ');
+          ledgerMetaEl.textContent = `${unitsText}, ${rows.length} row${rows.length === 1 ? '' : 's'}`;
         }
+
+        renderCalcBreakdown(result);
 
         dlPillEl.dataset.tier = result.deansList.tier;
         dlPillEl.textContent = result.deansList.label;
@@ -1475,6 +1932,485 @@
           criteriaFrag.appendChild(li);
         });
         criteriaListEl.replaceChildren(criteriaFrag);
+      }
+
+      function renderCalcBreakdown(result) {
+        const bd = result.breakdown;
+        const frag = document.createDocumentFragment();
+
+        const formula = document.createElement('p');
+        formula.className = 'calc-formula';
+        formula.textContent = 'Term GPA = Sum of (Units × Grade) ÷ Academic Units';
+        frag.appendChild(formula);
+
+        if (bd.academicItems.length === 0) {
+          const emptyNote = document.createElement('p');
+          emptyNote.className = 'calc-empty-note';
+          emptyNote.textContent = 'Select a numeric grade on at least one subject with positive units to see the step-by-step math.';
+          frag.appendChild(emptyNote);
+        } else {
+          const stepTitle = document.createElement('p');
+          stepTitle.className = 'calc-section-title';
+          stepTitle.textContent = '1. Honor points per subject';
+          frag.appendChild(stepTitle);
+
+          const list = document.createElement('ul');
+          list.className = 'calc-rows';
+          bd.academicItems.forEach((item) => {
+            const li = document.createElement('li');
+            li.className = 'calc-row-item';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'calc-row-name';
+            nameSpan.textContent = item.subject;
+
+            const mathSpan = document.createElement('span');
+            mathSpan.className = 'calc-row-math';
+            mathSpan.textContent = `${item.unitsFormatted} × ${item.grade} = ${item.honorPointsFormatted}`;
+
+            li.append(nameSpan, mathSpan);
+            list.appendChild(li);
+          });
+          frag.appendChild(list);
+
+          const totals = document.createElement('div');
+          totals.className = 'calc-totals';
+
+          const sumLine = document.createElement('div');
+          sumLine.className = 'calc-total-line';
+          sumLine.innerHTML = '<span>2. Total honor points</span>';
+          const sumVal = document.createElement('strong');
+          sumVal.textContent = result.totalHonorPoints.toFixed(2);
+          sumLine.appendChild(sumVal);
+
+          const unitsLine = document.createElement('div');
+          unitsLine.className = 'calc-total-line';
+          unitsLine.innerHTML = '<span>3. Total academic units</span>';
+          const unitsVal = document.createElement('strong');
+          unitsVal.textContent = engine.formatUnits(result.academicUnits);
+          unitsLine.appendChild(unitsVal);
+
+          const divLine = document.createElement('div');
+          divLine.className = 'calc-total-line';
+          divLine.innerHTML = '<span>4. Divide (4 dec.)</span>';
+          const divVal = document.createElement('strong');
+          divVal.textContent = `${result.totalHonorPoints.toFixed(2)} ÷ ${engine.formatUnits(result.academicUnits)} = ${bd.fourDecimalFormatted}`;
+          divLine.appendChild(divVal);
+
+          const roundLine = document.createElement('div');
+          roundLine.className = 'calc-total-line';
+          roundLine.innerHTML = '<span>5. Round (3 dec.)</span>';
+          const roundVal = document.createElement('strong');
+          roundVal.textContent = bd.threeDecimalFormatted;
+          roundLine.appendChild(roundVal);
+
+          totals.append(sumLine, unitsLine, divLine, roundLine);
+          frag.appendChild(totals);
+        }
+
+        if (bd.excludedItems.length > 0) {
+          const exWrap = document.createElement('div');
+          exWrap.className = 'calc-excluded';
+          const exTitle = document.createElement('p');
+          exTitle.className = 'calc-section-title';
+          exTitle.textContent = 'Excluded from GPA';
+          const exList = document.createElement('ul');
+          exList.className = 'calc-excluded-list';
+          bd.excludedItems.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = `${item.subject}: ${item.grade || 'blank'} (${item.reason})`;
+            exList.appendChild(li);
+          });
+          exWrap.append(exTitle, exList);
+          frag.appendChild(exWrap);
+        }
+
+        const verdict = document.createElement('p');
+        verdict.className = 'calc-verdict-note';
+        verdict.textContent = `Dean's List check: ${bd.verdictExplanation}`;
+        frag.appendChild(verdict);
+
+        calcPanelEl.replaceChildren(frag);
+      }
+
+      function toggleCalculationPanel() {
+        calcOpen = !calcOpen;
+        toggleCalcBtn.setAttribute('aria-expanded', calcOpen ? 'true' : 'false');
+        toggleCalcLabel.textContent = calcOpen ? 'Hide calculation' : 'See calculation';
+        calcPanelEl.hidden = !calcOpen;
+      }
+
+      function truncateTextToWidth(ctx, text, maxWidth) {
+        if (ctx.measureText(text).width <= maxWidth) return text;
+        let trimmed = text;
+        while (trimmed.length > 1 && ctx.measureText(`${trimmed}...`).width > maxWidth) {
+          trimmed = trimmed.slice(0, -1);
+        }
+        return `${trimmed}...`;
+      }
+
+      function drawDashedRule(ctx, x1, x2, y) {
+        ctx.save();
+        ctx.strokeStyle = '#B8C4BC';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderReceiptCanvas() {
+        const result = engine.calculateTermGpa(rows);
+        const model = engine.buildReceiptModel(rows, result, {
+          termLabel: receiptTermInput.value,
+          generatedAt: new Date(),
+        });
+
+        const logicalW = 420;
+        const marginX = 16;
+        const paperX = marginX;
+        const paperW = logicalW - marginX * 2;
+        const padX = paperX + 20;
+        const contentW = paperW - 40;
+        const rightX = paperX + paperW - 20;
+
+        const rowCount = Math.max(1, model.items.length);
+        const toothH = 8;
+        const topDeskPad = 18;
+        const headerH = 148;
+        const tableHeaderH = 26;
+        const itemsH = rowCount * 22;
+        const mathBlockH = 114;
+        const stampH = 74;
+        const criteriaH = 98;
+        const barcodeH = 56;
+        const footerH = 42;
+        const bottomDeskPad = 20;
+
+        const paperH = headerH + tableHeaderH + itemsH + mathBlockH + stampH + criteriaH + barcodeH + footerH;
+        const logicalH = topDeskPad + toothH + paperH + toothH + bottomDeskPad;
+
+        const dpr = 2;
+        receiptCanvas.width = logicalW * dpr;
+        receiptCanvas.height = logicalH * dpr;
+
+        const ctx = receiptCanvas.getContext('2d');
+        if (!ctx) return model;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const monoFont = '"Consolas", "Cascadia Mono", "Courier New", monospace';
+        const sansFont = '"Segoe UI", Arial, sans-serif';
+
+        // Desk background
+        ctx.fillStyle = '#E7EFEA';
+        ctx.fillRect(0, 0, logicalW, logicalH);
+
+        // Receipt paper drop shadow
+        const paperTop = topDeskPad + toothH;
+        ctx.save();
+        ctx.shadowColor = 'rgba(16, 32, 24, 0.14)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 4;
+
+        ctx.fillStyle = '#FCFAF5';
+        ctx.beginPath();
+        const toothW = 12;
+        const toothCount = Math.floor(paperW / toothW);
+        const startX = paperX + (paperW - toothCount * toothW) / 2;
+
+        ctx.moveTo(paperX, paperTop);
+        for (let i = 0; i < toothCount; i += 1) {
+          const tx = startX + i * toothW;
+          ctx.lineTo(tx + toothW / 2, paperTop - toothH);
+          ctx.lineTo(tx + toothW, paperTop);
+        }
+        ctx.lineTo(paperX + paperW, paperTop);
+        ctx.lineTo(paperX + paperW, paperTop + paperH);
+        for (let i = toothCount - 1; i >= 0; i -= 1) {
+          const tx = startX + i * toothW;
+          ctx.lineTo(tx + toothW / 2, paperTop + paperH + toothH);
+          ctx.lineTo(tx, paperTop + paperH);
+        }
+        ctx.lineTo(paperX, paperTop + paperH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle paper edge outline
+        ctx.strokeStyle = '#DCE3DD';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(paperX + 0.5, paperTop + 0.5, paperW - 1, paperH - 1);
+
+        let y = paperTop + 20;
+
+        // Top DLSU geometric crest mark
+        const cx = logicalW / 2;
+        ctx.fillStyle = '#006937';
+        ctx.beginPath();
+        ctx.roundRect(cx - 14, y, 28, 28, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, y + 8);
+        ctx.lineTo(cx + 6, y + 8);
+        ctx.moveTo(cx - 6, y + 14);
+        ctx.lineTo(cx + 6, y + 14);
+        ctx.moveTo(cx - 6, y + 20);
+        ctx.lineTo(cx + 2, y + 20);
+        ctx.stroke();
+
+        y += 42;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#102018';
+        ctx.font = `700 13px ${sansFont}`;
+        ctx.fillText(model.title, cx, y);
+
+        y += 16;
+        ctx.fillStyle = '#43574C';
+        ctx.font = `600 10.5px ${monoFont}`;
+        ctx.fillText(model.subtitle, cx, y);
+
+        y += 18;
+        ctx.fillStyle = '#006937';
+        ctx.font = `700 11px ${monoFont}`;
+        ctx.fillText(truncateTextToWidth(ctx, `TERM: ${model.termLabel.toUpperCase()}`, contentW), cx, y);
+
+        y += 18;
+        drawDashedRule(ctx, padX, rightX, y);
+        y += 16;
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#43574C';
+        ctx.font = `400 10px ${monoFont}`;
+        ctx.fillText(model.timestampText, padX, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(model.receiptNumber, rightX, y);
+
+        y += 12;
+        drawDashedRule(ctx, padX, rightX, y);
+
+        // Table Header
+        y += 18;
+        const colUnitsX = rightX - 118;
+        const colGradeX = rightX - 64;
+        ctx.fillStyle = '#43574C';
+        ctx.font = `700 10.5px ${monoFont}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('SUBJECT', padX, y);
+        ctx.textAlign = 'right';
+        ctx.fillText('UNITS', colUnitsX, y);
+        ctx.fillText('GRADE', colGradeX, y);
+        ctx.fillText('PTS', rightX, y);
+
+        y += 8;
+        drawDashedRule(ctx, padX, rightX, y);
+
+        // Subject Rows
+        y += 18;
+        ctx.font = `400 11.5px ${monoFont}`;
+        if (model.items.length === 0) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#586C61';
+          ctx.fillText('NO SUBJECTS ENTERED YET', cx, y);
+          y += 22;
+        } else {
+          model.items.forEach((item) => {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = item.included ? '#102018' : '#586C61';
+            ctx.fillText(truncateTextToWidth(ctx, item.subject, 165), padX, y);
+
+            ctx.textAlign = 'right';
+            ctx.fillText(item.unitsText, colUnitsX, y);
+            ctx.fillText(item.gradeText, colGradeX, y);
+            ctx.fillStyle = item.included ? '#102018' : '#43574C';
+            ctx.fillText(item.ptsText, rightX, y);
+            y += 22;
+          });
+        }
+
+        y -= 4;
+        drawDashedRule(ctx, padX, rightX, y);
+
+        // Calculation Totals
+        y += 18;
+        ctx.font = `400 11px ${monoFont}`;
+        ctx.fillStyle = '#43574C';
+        ctx.textAlign = 'left';
+        ctx.fillText('TOTAL HONOR POINTS', padX, y);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#102018';
+        ctx.fillText(model.totalHonorPointsFormatted, rightX, y);
+
+        y += 18;
+        ctx.fillStyle = '#43574C';
+        ctx.textAlign = 'left';
+        ctx.fillText('ACADEMIC UNITS', padX, y);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#102018';
+        ctx.fillText(model.academicUnitsFormatted, rightX, y);
+
+        y += 18;
+        ctx.fillStyle = '#43574C';
+        ctx.textAlign = 'left';
+        ctx.fillText('COMPUTED GPA (4 DEC)', padX, y);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#102018';
+        ctx.fillText(model.rawFourDecFormatted, rightX, y);
+
+        y += 12;
+        ctx.strokeStyle = '#102018';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(rightX, y);
+        ctx.stroke();
+
+        y += 26;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#102018';
+        ctx.font = `700 14px ${sansFont}`;
+        ctx.fillText('TERM GPA', padX, y);
+        ctx.textAlign = 'right';
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText(model.gpaFormatted, rightX, y + 1);
+
+        // Dean's List Stamp Box
+        y += 22;
+        const stampColors = {
+          first: { border: '#006937', fill: '#EAF5EE', ink: '#0A5C36' },
+          second: { border: '#9A5B00', fill: '#FEF4E2', ink: '#7C4800' },
+          ineligible: { border: '#9E1C13', fill: '#FDECEB', ink: '#9E1C13' },
+          pending: { border: '#43574C', fill: '#EFF3F1', ink: '#43574C' },
+        };
+        const sc = stampColors[model.stampTier] || stampColors.pending;
+
+        ctx.save();
+        ctx.translate(cx, y + 24);
+        ctx.rotate(-0.02);
+        const boxW = 248;
+        const boxH = 44;
+        ctx.fillStyle = sc.fill;
+        ctx.strokeStyle = sc.border;
+        ctx.lineWidth = 2;
+        ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
+        ctx.strokeRect(-boxW / 2, -boxH / 2, boxW, boxH);
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(-boxW / 2 + 4, -boxH / 2 + 4, boxW - 8, boxH - 8);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = sc.ink;
+        ctx.font = `700 9.5px ${monoFont}`;
+        ctx.fillText("DEAN'S LIST STATUS", 0, -5);
+        ctx.font = `700 14px ${sansFont}`;
+        ctx.fillText(model.stampLabel.toUpperCase(), 0, 13);
+        ctx.restore();
+
+        // 4-Line Criteria Verification
+        y += 66;
+        ctx.font = `400 10px ${monoFont}`;
+        model.criteriaLines.forEach((line) => {
+          const tag = line.status === 'pass' ? '[PASS]' : line.status === 'fail' ? '[FAIL]' : '[WAIT]';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = line.status === 'pass' ? '#0A5C36' : line.status === 'fail' ? '#9E1C13' : '#43574C';
+          ctx.fillText(tag, padX, y);
+          ctx.fillStyle = '#102018';
+          ctx.fillText(truncateTextToWidth(ctx, line.text, contentW - 48), padX + 46, y);
+          y += 19;
+        });
+
+        y += 2;
+        drawDashedRule(ctx, padX, rightX, y);
+
+        // Procedural 1D Barcode
+        y += 14;
+        const barW = 4;
+        const totalBarsW = model.barcodeBars.length * barW;
+        const barStartX = cx - totalBarsW / 2;
+        ctx.fillStyle = '#102018';
+        model.barcodeBars.forEach((bit, idx) => {
+          if (bit === 1) {
+            ctx.fillRect(barStartX + idx * barW, y, barW - 1, 28);
+          }
+        });
+        y += 40;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#43574C';
+        ctx.font = `600 9.5px ${monoFont}`;
+        ctx.fillText(model.receiptNumber, cx, y);
+
+        // Footer Note
+        y += 18;
+        ctx.fillStyle = '#006937';
+        ctx.font = `700 10.5px ${sansFont}`;
+        ctx.fillText('ANIMO LA SALLE', cx, y);
+        y += 14;
+        ctx.fillStyle = '#586C61';
+        ctx.font = `400 9px ${monoFont}`;
+        ctx.fillText('UNOFFICIAL ESTIMATE | DISCIPLINE NOT CHECKED', cx, y);
+
+        return model;
+      }
+
+      function openReceiptDialog() {
+        receiptOpener = document.activeElement;
+        renderReceiptCanvas();
+        if (typeof receiptDialog.showModal === 'function') {
+          receiptDialog.showModal();
+        } else {
+          receiptDialog.setAttribute('open', '');
+        }
+        receiptTermInput.focus();
+      }
+
+      function closeReceiptDialog() {
+        if (typeof receiptDialog.close === 'function') {
+          receiptDialog.close();
+        } else {
+          receiptDialog.removeAttribute('open');
+          if (receiptOpener && typeof receiptOpener.focus === 'function') {
+            receiptOpener.focus();
+          }
+        }
+      }
+
+      function downloadReceiptJpeg() {
+        const model = renderReceiptCanvas();
+        const dataUrl = receiptCanvas.toDataURL('image/jpeg', 0.94);
+        const slug = (receiptTermInput.value || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        const filename = slug ? `dlsu-gpa-${slug}.jpg` : `dlsu-gpa-receipt-${model.gpaFormatted === '—' ? 'pending' : model.gpaFormatted}.jpg`;
+
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        if (downloadTimer) window.clearTimeout(downloadTimer);
+        downloadJpegLabel.textContent = 'Downloaded';
+        announce(`Downloaded ${filename}.`);
+        downloadTimer = window.setTimeout(() => {
+          downloadJpegLabel.textContent = 'Download JPEG';
+        }, 2000);
+      }
+
+      function printReceipt() {
+        renderReceiptCanvas();
+        document.body.classList.add('printing-receipt');
+        const cleanup = () => {
+          document.body.classList.remove('printing-receipt');
+        };
+        window.addEventListener('afterprint', cleanup, { once: true });
+        window.print();
+        window.setTimeout(cleanup, 1000);
       }
 
       function addRowAndFocus() {
@@ -1581,6 +2517,21 @@
       }
 
       addRowBtn.addEventListener('click', addRowAndFocus);
+      receiptBtn.addEventListener('click', openReceiptDialog);
+      closeReceiptX.addEventListener('click', closeReceiptDialog);
+      closeReceiptBtn.addEventListener('click', closeReceiptDialog);
+      printReceiptBtn.addEventListener('click', printReceipt);
+      downloadJpegBtn.addEventListener('click', downloadReceiptJpeg);
+      receiptTermInput.addEventListener('input', renderReceiptCanvas);
+      receiptDialog.addEventListener('click', (e) => {
+        if (e.target === receiptDialog) closeReceiptDialog();
+      });
+      receiptDialog.addEventListener('close', () => {
+        if (receiptOpener && typeof receiptOpener.focus === 'function') {
+          receiptOpener.focus();
+        }
+      });
+      toggleCalcBtn.addEventListener('click', toggleCalculationPanel);
       resetBtn.addEventListener('click', handleReset);
       copyBtn.addEventListener('click', copySummary);
       undoResetBtn.addEventListener('click', handleUndoReset);

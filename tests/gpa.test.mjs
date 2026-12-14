@@ -261,3 +261,116 @@ test('loadRows and saveRows persist valid rows and fall back cleanly on corrupt 
   assert.equal(engine.loadRows(throwingStorage).length, 3);
   assert.equal(engine.saveRows(throwingStorage, sample), false);
 });
+
+test('calculateTermGpa breakdown exposes empty state safely when 0 graded academic units', () => {
+  const engine = loadEngine();
+  const result = engine.calculateTermGpa(engine.createDefaultRows());
+  assert.ok(result.breakdown, 'Expected breakdown object');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.breakdown.academicItems)), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.breakdown.excludedItems)), []);
+  assert.equal(result.breakdown.rawQuotient, null);
+  assert.equal(result.breakdown.fourDecimalFormatted, '—');
+  assert.equal(result.breakdown.threeDecimalFormatted, '—');
+  assert.equal(result.breakdown.lowestAcademicGrade, null);
+  assert.ok(typeof result.breakdown.verdictExplanation === 'string' && result.breakdown.verdictExplanation.length > 0);
+});
+
+test('calculateTermGpa breakdown lists academic honor points and 4-to-3 rounding accurately', () => {
+  const engine = loadEngine();
+  const rows = [
+    { id: '1', subject: 'CCPROG1', units: '3', grade: '4.0' },
+    { id: '2', subject: 'GEMATMW', units: '3', grade: '3.5' },
+    { id: '3', subject: 'GEPCOMM', units: '3', grade: '3.5' },
+    { id: '4', subject: 'LCLSONE', units: '3', grade: '3.5' },
+  ];
+  const result = engine.calculateTermGpa(rows);
+  assert.equal(result.breakdown.academicItems.length, 4);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.breakdown.academicItems[0])), {
+    subject: 'CCPROG1',
+    units: 3,
+    unitsFormatted: '3',
+    grade: '4.0',
+    gradeValue: 4,
+    honorPoints: 12,
+    honorPointsFormatted: '12.00',
+  });
+  assert.equal(result.totalHonorPoints, 43.5);
+  assert.equal(result.breakdown.fourDecimalFormatted, '3.6250');
+  assert.equal(result.breakdown.threeDecimalFormatted, '3.625');
+  assert.equal(result.breakdown.lowestAcademicGrade, 3.5);
+
+  // Two-step rounding check: 50.5 / 15 = 3.366666... -> 3.3667 -> 3.367
+  const roundingRows = [
+    { id: 'a', subject: 'SUB1', units: '12', grade: '3.5' },
+    { id: 'b', subject: 'SUB2', units: '2', grade: '3.0' },
+    { id: 'c', subject: 'SUB3', units: '1', grade: '2.5' },
+  ];
+  const roundRes = engine.calculateTermGpa(roundingRows);
+  assert.equal(roundRes.breakdown.fourDecimalFormatted, '3.3667');
+  assert.equal(roundRes.breakdown.threeDecimalFormatted, '3.367');
+  assert.equal(roundRes.breakdown.lowestAcademicGrade, 2.5);
+});
+
+test('calculateTermGpa breakdown classifies W, P, F, and invalid units into excludedItems and omits blank rows', () => {
+  const engine = loadEngine();
+  const rows = [
+    { id: '1', subject: 'CCPROG1', units: '3', grade: '4.0' },
+    { id: '2', subject: 'DROPPED', units: '3', grade: 'W' },
+    { id: '3', subject: 'NSTP101', units: '0', grade: 'P' },
+    { id: '4', subject: 'LASARE2', units: '1', grade: 'F' },
+    { id: '5', subject: 'BADUNIT', units: '-2', grade: '3.5' },
+    { id: '6', subject: '', units: '3', grade: '' },
+  ];
+  const result = engine.calculateTermGpa(rows);
+  assert.equal(result.breakdown.academicItems.length, 1);
+  assert.equal(result.breakdown.excludedItems.length, 4);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.breakdown.excludedItems.map((item) => [item.subject, item.reason]))),
+    [
+      ['DROPPED', 'Withdrawn'],
+      ['NSTP101', 'Non-academic pass'],
+      ['LASARE2', 'Non-academic fail'],
+      ['BADUNIT', 'Invalid units'],
+    ]
+  );
+});
+
+test('buildReceiptModel formats items, fallbacks, custom termLabel, criteria, and deterministic barcode', () => {
+  const engine = loadEngine();
+  const rows = [
+    { id: '1', subject: 'CCPROG1', units: '3', grade: '4.0' },
+    { id: '2', subject: '', units: '3', grade: '3.5' },
+    { id: '3', subject: 'NSTP101', units: '0', grade: 'P' },
+    { id: '4', subject: 'GEETHIC', units: '3', grade: 'W' },
+    { id: '5', subject: '', units: '3', grade: '' },
+  ];
+  const result = engine.calculateTermGpa(rows);
+  const generatedAt = new Date(2026, 11, 14, 23, 15, 0);
+  const receipt = engine.buildReceiptModel(rows, result, {
+    termLabel: '  Term 1, AY 2026-2027  ',
+    generatedAt,
+  });
+
+  assert.equal(receipt.termLabel, 'Term 1, AY 2026-2027');
+  assert.match(receipt.timestampText, /DEC 14, 2026/);
+  assert.ok(typeof receipt.receiptNumber === 'string' && receipt.receiptNumber.startsWith('DLSU-'));
+  assert.equal(receipt.items.length, 4);
+  assert.equal(receipt.items[0].ptsText, '12.00');
+  assert.equal(receipt.items[1].subject, 'Subject 2');
+  assert.equal(receipt.items[2].ptsText, 'PASS');
+  assert.equal(receipt.items[3].ptsText, 'WDRN');
+  assert.equal(receipt.academicUnitsFormatted, '6');
+  assert.equal(receipt.gpaFormatted, '3.750');
+  assert.equal(receipt.stampTier, 'ineligible');
+  assert.equal(receipt.criteriaLines.length, 4);
+  assert.ok(Array.isArray(receipt.barcodeBars) && receipt.barcodeBars.length >= 48);
+  assert.ok(receipt.barcodeBars.every((b) => b === 0 || b === 1));
+
+  // Deterministic across calls with same inputs
+  const receiptAgain = engine.buildReceiptModel(rows, result, {
+    termLabel: 'Term 1, AY 2026-2027',
+    generatedAt,
+  });
+  assert.deepEqual(receiptAgain.barcodeBars, receipt.barcodeBars);
+});
+
