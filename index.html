@@ -6,30 +6,38 @@
   <title>DLSU Term GPA Calculator</title>
   <style>
     :root {
-      --bg-page: #F4F7F5;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F8FAF9;
-      --bg-muted: #ECF1EE;
-      --ink-primary: #102018;
-      --ink-secondary: #43574C;
-      --ink-placeholder: #586C61;
-      --border-hairline: #D4DFD8;
-      --border-strong: #B4C6BC;
-      --accent: #006937;
-      --accent-hover: #00522B;
-      --accent-soft: #E7F4EC;
-      --accent-border: #B4DEC6;
-      --accent-ink: #0A5C36;
-      --warn-bg: #FEF4E2;
-      --warn-border: #ECCB96;
-      --warn-ink: #7C4800;
-      --danger-bg: #FDECEB;
-      --danger-border: #F0B9B4;
-      --danger-ink: #9E1C13;
-      --shadow-sheet: 0 1px 2px rgba(16, 32, 24, 0.05), 0 4px 14px rgba(16, 32, 24, 0.03);
-      --radius-sheet: 12px;
-      --radius-control: 8px;
+      color-scheme: dark;
+      --bg-desk: #0E1A14;
+      --bg-rail: #14241C;
+      --bg-input: #0B1510;
+      --bg-hover: #192D23;
+      --border-seam: #233B2E;
+      --border-control: #2B4738;
+      --border-hover: #3D634F;
+      --ink-primary: #F1F4EE;
+      --ink-secondary: #A5B9AD;
+      --ink-placeholder: #7F988A;
+      --brass: #D9A441;
+      --brass-fill: #C89432;
+      --brass-hover: #DDA844;
+      --brass-on: #0B1510;
+      --brass-soft: rgba(217, 164, 65, 0.14);
+      --brass-border: #63491E;
+      --pass-ink: #5CD693;
+      --pass-bg: #122E20;
+      --pass-border: #255D40;
+      --warn-ink: #F0B95B;
+      --warn-bg: #2A2010;
+      --warn-border: #63491E;
+      --fail-ink: #F48A82;
+      --fail-bg: #2C1616;
+      --fail-border: #69302E;
+      --pending-ink: #A5B9AD;
+      --pending-bg: #1A2D23;
+      --pending-border: #2F4B3C;
+      --radius-control: 6px;
       --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Consolas", "Cascadia Mono", "SFMono-Regular", ui-monospace, monospace;
     }
 
     *, *::before, *::after {
@@ -37,7 +45,7 @@
     }
 
     ::selection {
-      background: var(--accent-soft);
+      background: rgba(217, 164, 65, 0.28);
       color: var(--ink-primary);
     }
 
@@ -49,13 +57,14 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg-page);
+      background-color: var(--bg-desk);
       color: var(--ink-primary);
       font-family: var(--font-sans);
       font-size: 0.9375rem;
       line-height: 1.5;
-      caret-color: var(--accent);
-      accent-color: var(--accent);
+      caret-color: var(--brass);
+      accent-color: var(--brass);
+      scrollbar-color: var(--border-hover) var(--bg-desk);
     }
 
     button, input, select {
@@ -63,59 +72,72 @@
       color: inherit;
     }
 
+    select option {
+      background-color: var(--bg-rail);
+      color: var(--ink-primary);
+    }
+
     :focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--brass);
       outline-offset: 2px;
     }
 
+    /* Full-Bleed Architectural Shell (Zero SaaS Cards) */
     .app-shell {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 28px 24px 48px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Top Header */
+    /* Top Utility Bar */
     .topbar {
+      background-color: var(--bg-rail);
+      border-bottom: 1px solid var(--border-seam);
+      padding: 16px 28px;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 20px;
-      margin-bottom: 20px;
     }
 
     .brand {
       display: flex;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 14px;
       min-width: 0;
     }
 
     .brand-mark {
       flex-shrink: 0;
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background-color: var(--accent);
-      color: #FFFFFF;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background-color: var(--pass-bg);
+      border: 1px solid var(--pass-border);
+      color: var(--brass);
       display: grid;
       place-items: center;
-      margin-top: 2px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 1.375rem;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
       letter-spacing: -0.02em;
       color: var(--ink-primary);
     }
 
     .brand p {
-      margin: 4px 0 0;
-      font-size: 0.9375rem;
+      margin: 3px 0 0;
+      font-size: 0.875rem;
       color: var(--ink-secondary);
-      max-width: 60ch;
+      max-width: 62ch;
     }
 
     .topbar-actions {
@@ -133,8 +155,8 @@
       min-height: 38px;
       padding: 0 14px;
       border-radius: var(--radius-control);
-      border: 1px solid var(--border-hairline);
-      background-color: var(--bg-surface);
+      border: 1px solid var(--border-control);
+      background-color: var(--bg-input);
       color: var(--ink-primary);
       font-size: 0.875rem;
       font-weight: 600;
@@ -144,34 +166,34 @@
     }
 
     .btn:hover {
-      background-color: var(--bg-subtle);
-      border-color: var(--border-strong);
+      background-color: var(--bg-hover);
+      border-color: var(--border-hover);
     }
 
     .btn:active {
-      background-color: var(--bg-muted);
+      background-color: #1D3529;
     }
 
     .btn-primary {
-      background-color: var(--accent);
-      border-color: var(--accent);
-      color: #FFFFFF;
+      background-color: var(--brass-fill);
+      border-color: var(--brass-fill);
+      color: var(--brass-on);
     }
 
     .btn-primary:hover {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
+      background-color: var(--brass-hover);
+      border-color: var(--brass-hover);
     }
 
     .btn-primary-soft {
-      background-color: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent-ink);
+      background-color: var(--pass-bg);
+      border-color: var(--pass-border);
+      color: var(--pass-ink);
     }
 
     .btn-primary-soft:hover {
-      background-color: #D9EFE2;
-      border-color: #93CEAC;
+      background-color: #173B29;
+      border-color: #327A54;
     }
 
     .btn-icon-only {
@@ -184,22 +206,20 @@
     }
 
     .btn-icon-only:hover {
-      background-color: var(--danger-bg);
-      color: var(--danger-ink);
-      border-color: var(--danger-border);
+      background-color: var(--fail-bg);
+      color: var(--fail-ink);
+      border-color: var(--fail-border);
     }
 
-    /* Inline status / undo banner */
+    /* Inline status / undo strip */
     .notice-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--accent-border);
-      background-color: var(--accent-soft);
+      padding: 10px 28px;
+      border-bottom: 1px solid var(--brass-border);
+      background-color: var(--brass-soft);
       color: var(--ink-primary);
       font-size: 0.875rem;
     }
@@ -219,34 +239,39 @@
       min-height: 30px;
       padding: 0 11px;
       font-size: 0.8125rem;
-      border-color: var(--accent-border);
-      background-color: var(--bg-surface);
-      color: var(--accent-ink);
+      border-color: var(--brass-border);
+      background-color: var(--bg-rail);
+      color: var(--warn-ink);
     }
 
-    /* Main 2-Column Workspace */
+    /* Full-Height Split Architectural Workspace */
     .workspace {
+      flex: 1 0 auto;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 312px;
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr) 396px;
+      align-items: stretch;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      border-left: 1px solid var(--border-seam);
+      border-right: 1px solid var(--border-seam);
     }
 
-    .sheet {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sheet);
-      box-shadow: var(--shadow-sheet);
+    /* Left Desk Ledger Pane */
+    .ledger-pane {
+      background-color: var(--bg-desk);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
-    /* Subject Ledger */
     .ledger-header {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      padding: 18px 20px 12px;
-      border-bottom: 1px solid var(--border-hairline);
+      padding: 22px 28px 14px;
+      border-bottom: 1px solid var(--border-seam);
     }
 
     .ledger-header h2 {
@@ -254,6 +279,7 @@
       font-size: 1.0625rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+      color: var(--ink-primary);
     }
 
     .keyboard-hint {
@@ -263,27 +289,31 @@
 
     .ledger-columns {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 78px 180px 36px;
+      grid-template-columns: minmax(0, 1fr) 74px 176px 60px 36px;
       gap: 10px;
-      padding: 10px 20px 8px;
-      border-bottom: 1px solid var(--border-hairline);
-      background-color: var(--bg-subtle);
+      padding: 10px 28px;
+      border-bottom: 1px solid var(--border-seam);
+      background-color: rgba(20, 36, 28, 0.55);
       font-size: 0.8125rem;
       font-weight: 600;
       color: var(--ink-secondary);
     }
 
+    .col-pts-head {
+      text-align: right;
+    }
+
     .rows-list {
-      padding: 8px 20px;
+      padding: 6px 28px;
     }
 
     .course-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 78px 180px 36px;
+      grid-template-columns: minmax(0, 1fr) 74px 176px 60px 36px;
       gap: 10px;
       align-items: start;
-      padding: 8px 0;
-      border-bottom: 1px solid #E9EFEA;
+      padding: 10px 0;
+      border-bottom: 1px solid #1B2F24;
     }
 
     .course-row:last-child {
@@ -308,12 +338,12 @@
       width: 100%;
       min-height: 40px;
       padding: 7px 11px;
-      border: 1px solid var(--border-hairline);
+      border: 1px solid var(--border-control);
       border-radius: var(--radius-control);
-      background-color: var(--bg-surface);
+      background-color: var(--bg-input);
       color: var(--ink-primary);
       font-size: 0.9375rem;
-      transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+      transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
     }
 
     .input-control::placeholder {
@@ -321,35 +351,57 @@
     }
 
     .input-control:hover {
-      border-color: var(--border-strong);
+      border-color: var(--border-hover);
     }
 
     .input-control:focus {
       outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 105, 55, 0.14);
+      border-color: var(--brass);
+      box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.2);
     }
 
     .input-units {
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
 
     .input-units[data-excluded="true"] {
-      background-color: var(--bg-subtle);
+      background-color: rgba(11, 21, 16, 0.55);
       color: var(--ink-secondary);
       border-style: dashed;
     }
 
     .input-control[aria-invalid="true"] {
-      border-color: var(--danger-ink);
-      background-color: var(--danger-bg);
+      border-color: var(--fail-ink);
+      background-color: var(--fail-bg);
     }
 
     .select-grade {
       font-variant-numeric: tabular-nums;
       cursor: pointer;
       height: 40px;
+    }
+
+    .col-pts {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .col-pts[data-state="muted"] {
+      color: var(--ink-secondary);
+      font-weight: 400;
+    }
+
+    .col-pts[data-state="fail"] {
+      color: var(--fail-ink);
     }
 
     .field-note {
@@ -359,7 +411,7 @@
     }
 
     .field-note.is-error {
-      color: var(--danger-ink);
+      color: var(--fail-ink);
       font-weight: 600;
     }
 
@@ -368,15 +420,15 @@
     }
 
     .ledger-footer {
+      margin-top: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 14px 20px 18px;
-      border-top: 1px solid var(--border-hairline);
-      background-color: var(--bg-subtle);
-      border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+      padding: 16px 28px 20px;
+      border-top: 1px solid var(--border-seam);
+      background-color: rgba(20, 36, 28, 0.45);
     }
 
     .ledger-meta {
@@ -385,16 +437,20 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Sticky Summary & Dean's List Rail */
+    /* Right Command Rail */
     .summary-rail {
+      background-color: var(--bg-rail);
+      border-left: 1px solid var(--border-seam);
+      padding: 22px 24px 28px;
       position: sticky;
-      top: 20px;
-      padding: 20px;
+      top: 0;
+      align-self: start;
+      min-height: 100%;
     }
 
     .gpa-block {
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-seam);
     }
 
     .gpa-label {
@@ -413,8 +469,9 @@
     }
 
     .gpa-value {
-      font-size: 2.5rem;
-      font-weight: 750;
+      font-family: var(--font-mono);
+      font-size: 2.75rem;
+      font-weight: 700;
       line-height: 1.05;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -422,6 +479,7 @@
     }
 
     .gpa-scale {
+      font-family: var(--font-mono);
       font-size: 0.875rem;
       color: var(--ink-secondary);
       font-variant-numeric: tabular-nums;
@@ -434,15 +492,128 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Signature Move: Calibrated Dean's List Threshold Gauge */
+    .threshold-gauge {
+      margin-top: 16px;
+    }
+
+    .gauge-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-control);
+      overflow: visible;
+    }
+
+    .gauge-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .gauge-zone-pass {
+      left: 50%;
+      width: 25%;
+      background-color: rgba(165, 185, 173, 0.14);
+    }
+
+    .gauge-zone-second {
+      left: 75%;
+      width: 10%;
+      background-color: rgba(240, 185, 91, 0.28);
+    }
+
+    .gauge-zone-first {
+      left: 85%;
+      width: 15%;
+      background-color: rgba(92, 214, 147, 0.3);
+      border-radius: 0 999px 999px 0;
+    }
+
+    .gauge-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background-color: var(--brass-fill);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+
+    .gauge-fill[data-tier="first"] {
+      background-color: var(--pass-ink);
+    }
+
+    .gauge-fill[data-tier="second"] {
+      background-color: var(--warn-ink);
+    }
+
+    .gauge-fill[data-tier="ineligible"] {
+      background-color: var(--fail-ink);
+    }
+
+    .gauge-notch {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 1px;
+      background-color: var(--border-hover);
+      pointer-events: none;
+    }
+
+    .gauge-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background-color: var(--brass);
+      border: 2px solid var(--bg-input);
+      transform: translate(-50%, -50%);
+      transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+      pointer-events: none;
+    }
+
+    .gauge-thumb[hidden] {
+      display: none;
+    }
+
+    .gauge-ticks {
+      position: relative;
+      height: 18px;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+    }
+
+    .gauge-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      line-height: 1.2;
+    }
+
+    .gauge-tick-start { left: 0%; transform: none; }
+    .gauge-tick-floor { left: 50%; }
+    .gauge-tick-second { left: 75%; color: var(--warn-ink); }
+    .gauge-tick-first { left: 85%; color: var(--pass-ink); }
+    .gauge-tick-end { left: 100%; transform: translateX(-100%); }
+
     /* See Calculation Disclosure */
     .btn-calc-toggle {
-      margin-top: 12px;
+      margin-top: 14px;
       width: 100%;
       justify-content: space-between;
       min-height: 36px;
       padding: 0 12px;
       font-size: 0.8125rem;
-      background-color: var(--bg-subtle);
+      background-color: var(--bg-input);
     }
 
     .btn-calc-toggle svg {
@@ -457,8 +628,8 @@
       margin-top: 10px;
       padding: 12px;
       border-radius: var(--radius-control);
-      border: 1px solid var(--border-hairline);
-      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-control);
+      background-color: var(--bg-input);
       font-size: 0.8125rem;
       color: var(--ink-primary);
     }
@@ -489,6 +660,7 @@
       list-style: none;
       margin: 0;
       padding: 0;
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
@@ -496,8 +668,8 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      padding: 3px 0;
-      border-bottom: 1px dashed #DCE5DF;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border-seam);
     }
 
     .calc-row-item:last-child {
@@ -520,7 +692,7 @@
     .calc-totals {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid var(--border-hairline);
+      border-top: 1px solid var(--border-seam);
       display: grid;
       gap: 4px;
       font-variant-numeric: tabular-nums;
@@ -534,13 +706,15 @@
     }
 
     .calc-total-line strong {
+      font-family: var(--font-mono);
       color: var(--ink-primary);
+      white-space: nowrap;
     }
 
     .calc-excluded {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid var(--border-hairline);
+      border-top: 1px solid var(--border-seam);
     }
 
     .calc-excluded-list {
@@ -555,22 +729,148 @@
     .calc-verdict-note {
       margin: 10px 0 0;
       padding-top: 8px;
-      border-top: 1px solid var(--border-hairline);
+      border-top: 1px solid var(--border-seam);
       color: var(--ink-secondary);
       line-height: 1.4;
     }
 
-    /* Receipt Preview Dialog */
+    /* Dean's List Block */
+    .dl-block {
+      padding-top: 18px;
+    }
+
+    .dl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .dl-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      border: 1px solid var(--pending-border);
+      background-color: var(--pending-bg);
+      color: var(--pending-ink);
+    }
+
+    .status-pill[data-tier="first"] {
+      background-color: var(--pass-bg);
+      border-color: var(--pass-border);
+      color: var(--pass-ink);
+    }
+
+    .status-pill[data-tier="second"] {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .status-pill[data-tier="ineligible"] {
+      background-color: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: var(--fail-ink);
+    }
+
+    .dl-summary {
+      margin: 0 0 14px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .criteria-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border-seam);
+    }
+
+    .criteria-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid #1C3126;
+    }
+
+    .criteria-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .criteria-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      background-color: var(--pending-bg);
+      color: var(--pending-ink);
+    }
+
+    .criteria-item[data-status="pass"] .criteria-icon {
+      background-color: var(--pass-bg);
+      color: var(--pass-ink);
+    }
+
+    .criteria-item[data-status="fail"] .criteria-icon {
+      background-color: var(--fail-bg);
+      color: var(--fail-ink);
+    }
+
+    .criteria-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .criteria-detail {
+      margin-top: 2px;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .criteria-item[data-status="fail"] .criteria-detail {
+      color: var(--fail-ink);
+    }
+
+    .rules-footnote {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-seam);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    /* Receipt Preview Dialog (Dark frame around untouched light thermal receipt) */
     .receipt-dialog {
       width: min(490px, calc(100vw - 24px));
       max-height: calc(100vh - 28px);
       margin: auto;
       padding: 0;
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      background-color: var(--bg-surface);
+      border: 1px solid var(--border-control);
+      border-radius: 10px;
+      background-color: var(--bg-rail);
       color: var(--ink-primary);
-      box-shadow: 0 20px 44px rgba(16, 32, 24, 0.22);
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55);
       overflow: hidden;
     }
 
@@ -580,7 +880,7 @@
     }
 
     .receipt-dialog::backdrop {
-      background-color: rgba(16, 32, 24, 0.45);
+      background-color: rgba(6, 12, 9, 0.76);
     }
 
     .receipt-dialog-header {
@@ -589,7 +889,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 18px;
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-seam);
     }
 
     .receipt-dialog-header h2 {
@@ -600,8 +900,8 @@
 
     .receipt-controls {
       padding: 12px 18px;
-      border-bottom: 1px solid var(--border-hairline);
-      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-seam);
+      background-color: var(--bg-desk);
       display: grid;
       gap: 6px;
     }
@@ -614,7 +914,7 @@
 
     .receipt-stage {
       padding: 16px 18px;
-      background-color: #E7EFEA;
+      background-color: #09110D;
       overflow-y: auto;
       flex: 1 1 auto;
     }
@@ -635,132 +935,8 @@
       gap: 8px;
       flex-wrap: wrap;
       padding: 14px 18px;
-      border-top: 1px solid var(--border-hairline);
-      background-color: var(--bg-surface);
-    }
-
-    .dl-block {
-      padding-top: 16px;
-    }
-
-    .dl-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .dl-header h2 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      border: 1px solid var(--border-hairline);
-      background-color: var(--bg-muted);
-      color: var(--ink-secondary);
-    }
-
-    .status-pill[data-tier="first"] {
-      background-color: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent-ink);
-    }
-
-    .status-pill[data-tier="second"] {
-      background-color: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: var(--warn-ink);
-    }
-
-    .status-pill[data-tier="ineligible"] {
-      background-color: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-ink);
-    }
-
-    .dl-summary {
-      margin: 0 0 14px;
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
-    }
-
-    .criteria-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-top: 1px solid var(--border-hairline);
-    }
-
-    .criteria-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid #E9EFEA;
-    }
-
-    .criteria-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .criteria-icon {
-      flex-shrink: 0;
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      margin-top: 1px;
-      background-color: var(--bg-muted);
-      color: var(--ink-secondary);
-    }
-
-    .criteria-item[data-status="pass"] .criteria-icon {
-      background-color: var(--accent-soft);
-      color: var(--accent-ink);
-    }
-
-    .criteria-item[data-status="fail"] .criteria-icon {
-      background-color: var(--danger-bg);
-      color: var(--danger-ink);
-    }
-
-    .criteria-title {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--ink-primary);
-      line-height: 1.3;
-    }
-
-    .criteria-detail {
-      margin-top: 2px;
-      font-size: 0.8125rem;
-      color: var(--ink-secondary);
-      line-height: 1.35;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .criteria-item[data-status="fail"] .criteria-detail {
-      color: var(--danger-ink);
-    }
-
-    .rules-footnote {
-      margin: 14px 0 0;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-hairline);
-      font-size: 0.75rem;
-      color: var(--ink-secondary);
-      line-height: 1.45;
+      border-top: 1px solid var(--border-seam);
+      background-color: var(--bg-rail);
     }
 
     .sr-only {
@@ -777,11 +953,11 @@
 
     /* Responsive Mobile & Tablet Layout */
     @media (max-width: 959px) {
-      .app-shell {
-        padding: 18px 14px 36px;
+      .topbar {
+        padding: 16px 16px;
       }
 
-      .topbar {
+      .topbar-inner {
         flex-direction: column;
         align-items: stretch;
         gap: 14px;
@@ -792,13 +968,23 @@
         flex-wrap: wrap;
       }
 
+      .notice-bar {
+        padding: 10px 16px;
+      }
+
       .workspace {
         grid-template-columns: minmax(0, 1fr);
+        border-left: none;
+        border-right: none;
       }
 
       .summary-rail {
         position: static;
         order: -1;
+        min-height: 0;
+        border-left: none;
+        border-bottom: 1px solid var(--border-seam);
+        padding: 18px 16px 20px;
       }
 
       .ledger-header {
@@ -816,18 +1002,19 @@
       }
 
       .course-row {
-        grid-template-columns: 92px minmax(0, 1fr) 44px;
+        grid-template-columns: 90px minmax(0, 1fr) 54px 44px;
         grid-template-areas:
-          "subject subject remove"
-          "units grade grade";
-        gap: 10px;
+          "subject subject pts remove"
+          "units grade grade grade";
+        gap: 8px;
         padding: 12px 0;
       }
 
       .col-subject { grid-area: subject; }
+      .col-pts { grid-area: pts; min-height: 44px; align-self: end; }
+      .col-remove { grid-area: remove; justify-self: end; align-self: end; }
       .col-units { grid-area: units; }
       .col-grade { grid-area: grade; }
-      .col-remove { grid-area: remove; justify-self: end; align-self: end; }
 
       .mobile-label {
         display: block;
@@ -851,7 +1038,7 @@
       }
 
       .ledger-footer {
-        padding: 14px 16px 16px;
+        padding: 14px 16px 20px;
       }
     }
 
@@ -864,15 +1051,19 @@
     @media print {
       body {
         background: #FFFFFF;
+        color: #102018;
       }
       .topbar-actions, .ledger-footer button, .row-remove-wrap, .notice-bar, .keyboard-hint, .btn-calc-toggle {
         display: none !important;
       }
-      .sheet {
-        box-shadow: none;
-      }
       .workspace {
         grid-template-columns: minmax(0, 1fr) 280px;
+        border: none;
+      }
+      .ledger-pane, .summary-rail, .topbar {
+        background: #FFFFFF;
+        color: #102018;
+        border-color: #D4DFD8;
       }
       body.printing-receipt .app-shell {
         display: none !important;
@@ -884,6 +1075,7 @@
         border: none;
         box-shadow: none;
         overflow: visible;
+        background: #FFFFFF;
       }
       body.printing-receipt .receipt-dialog-header,
       body.printing-receipt .receipt-controls,
@@ -904,44 +1096,46 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-            <path d="M9 7h6"/>
-            <path d="M9 11h4"/>
-          </svg>
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M9 7h6"/>
+              <path d="M9 11h4"/>
+            </svg>
+          </div>
+          <div>
+            <h1>DLSU Term GPA Calculator</h1>
+            <p>Enter your subjects, units, and grades to check your Term GPA and Dean's List eligibility.</p>
+          </div>
         </div>
-        <div>
-          <h1>DLSU Term GPA Calculator</h1>
-          <p>Enter your subjects, units, and grades to check your Term GPA and Dean's List eligibility.</p>
-        </div>
-      </div>
 
-      <div class="topbar-actions">
-        <button type="button" id="receipt-btn" class="btn btn-primary">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/>
-            <path d="M8 8h8"/>
-            <path d="M8 12h8"/>
-            <path d="M8 16h5"/>
-          </svg>
-          <span>Receipt JPEG</span>
-        </button>
-        <button type="button" id="copy-summary-btn" class="btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          <span id="copy-summary-label">Copy summary</span>
-        </button>
-        <button type="button" id="reset-btn" class="btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-            <path d="M3 3v5h5"/>
-          </svg>
-          <span>Reset</span>
-        </button>
+        <div class="topbar-actions">
+          <button type="button" id="receipt-btn" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/>
+              <path d="M8 8h8"/>
+              <path d="M8 12h8"/>
+              <path d="M8 16h5"/>
+            </svg>
+            <span>Receipt JPEG</span>
+          </button>
+          <button type="button" id="copy-summary-btn" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copy-summary-label">Copy summary</span>
+          </button>
+          <button type="button" id="reset-btn" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -954,7 +1148,7 @@
     </div>
 
     <main class="workspace">
-      <section class="sheet" aria-labelledby="subjects-heading">
+      <section class="ledger-pane" aria-labelledby="subjects-heading">
         <div class="ledger-header">
           <h2 id="subjects-heading">Subjects</h2>
           <span class="keyboard-hint">Press Enter to move across or add a row</span>
@@ -964,6 +1158,7 @@
           <span>Subject</span>
           <span>Units</span>
           <span>Grade</span>
+          <span class="col-pts-head">Pts</span>
           <span></span>
         </div>
 
@@ -981,7 +1176,7 @@
         </div>
       </section>
 
-      <aside class="sheet summary-rail" aria-labelledby="deans-list-heading">
+      <aside class="summary-rail" aria-labelledby="deans-list-heading">
         <div class="gpa-block">
           <span class="gpa-label">Term GPA</span>
           <div class="gpa-readout-row">
@@ -989,6 +1184,27 @@
             <span class="gpa-scale">out of 4.000</span>
           </div>
           <p id="gpa-submeta" class="gpa-submeta">No graded academic subjects yet</p>
+
+          <div class="threshold-gauge" aria-label="Term GPA position against Dean's List thresholds">
+            <div class="gauge-track">
+              <span class="gauge-zone gauge-zone-pass"></span>
+              <span class="gauge-zone gauge-zone-second"></span>
+              <span class="gauge-zone gauge-zone-first"></span>
+              <span id="gauge-fill" class="gauge-fill" data-tier="pending"></span>
+              <span class="gauge-notch" style="left: 50%"></span>
+              <span class="gauge-notch" style="left: 75%"></span>
+              <span class="gauge-notch" style="left: 85%"></span>
+              <span id="gauge-thumb" class="gauge-thumb" hidden></span>
+            </div>
+            <div class="gauge-ticks" aria-hidden="true">
+              <span class="gauge-tick gauge-tick-start">0.0</span>
+              <span class="gauge-tick gauge-tick-floor">2.0</span>
+              <span class="gauge-tick gauge-tick-second">3.0</span>
+              <span class="gauge-tick gauge-tick-first">3.4</span>
+              <span class="gauge-tick gauge-tick-end">4.0</span>
+            </div>
+          </div>
+
           <button type="button" id="toggle-calc-btn" class="btn btn-calc-toggle" aria-expanded="false" aria-controls="calc-panel">
             <span id="toggle-calc-label">See calculation</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1534,6 +1750,12 @@
         };
       }
 
+      function getGaugePercent(gpa) {
+        if (typeof gpa !== 'number' || !Number.isFinite(gpa)) return 0;
+        const clamped = Math.max(0, Math.min(4, gpa));
+        return Math.round((clamped / 4) * 1000) / 10;
+      }
+
       globalThis.DlsuGpaEngine = {
         STORAGE_KEY,
         GRADE_OPTIONS,
@@ -1545,6 +1767,7 @@
         parseUnits,
         formatUnits,
         roundDlsuGpa,
+        getGaugePercent,
         createRow,
         createDefaultRows,
         calculateTermGpa,
@@ -1569,6 +1792,8 @@
       const copyLabel = document.getElementById('copy-summary-label');
       const gpaValueEl = document.getElementById('gpa-value');
       const gpaSubmetaEl = document.getElementById('gpa-submeta');
+      const gaugeFillEl = document.getElementById('gauge-fill');
+      const gaugeThumbEl = document.getElementById('gauge-thumb');
       const toggleCalcBtn = document.getElementById('toggle-calc-btn');
       const toggleCalcLabel = document.getElementById('toggle-calc-label');
       const calcPanelEl = document.getElementById('calc-panel');
@@ -1771,6 +1996,11 @@
         gradeSelect.value = row.grade;
         gradeWrap.append(gradeMobileLabel, gradeSelect);
 
+        // Live honor points readout
+        const ptsEl = document.createElement('div');
+        ptsEl.className = 'col-pts';
+        ptsEl.setAttribute('aria-label', `Honor points for row ${rowNum}`);
+
         // Remove button
         const removeWrap = document.createElement('div');
         removeWrap.className = 'row-remove-wrap col-remove';
@@ -1782,10 +2012,11 @@
         removeBtn.appendChild(createRemoveSvg());
         removeWrap.appendChild(removeBtn);
 
-        rowEl.append(subjectWrap, unitsWrap, gradeWrap, removeWrap);
+        rowEl.append(subjectWrap, unitsWrap, gradeWrap, ptsEl, removeWrap);
 
-        // Update visual state of units input
+        // Update visual state of units input and live pts
         syncUnitsState(row, unitsInput, unitsNote);
+        syncRowPoints(row, ptsEl);
 
         // Event wiring
         subjectInput.addEventListener('input', () => {
@@ -1797,6 +2028,7 @@
         unitsInput.addEventListener('input', () => {
           row.units = unitsInput.value;
           syncUnitsState(row, unitsInput, unitsNote);
+          syncRowPoints(row, ptsEl);
           persist();
           renderSummary();
         });
@@ -1804,6 +2036,7 @@
         gradeSelect.addEventListener('change', () => {
           row.grade = gradeSelect.value;
           syncUnitsState(row, unitsInput, unitsNote);
+          syncRowPoints(row, ptsEl);
           persist();
           renderSummary();
         });
@@ -1841,6 +2074,34 @@
         });
 
         return rowEl;
+      }
+
+      function syncRowPoints(row, ptsEl) {
+        const grade = String(row.grade || '').trim();
+        if (grade === 'W') {
+          ptsEl.textContent = 'W';
+          ptsEl.dataset.state = 'muted';
+          return;
+        }
+        if (grade === 'P') {
+          ptsEl.textContent = 'Pass';
+          ptsEl.dataset.state = 'muted';
+          return;
+        }
+        if (grade === 'F') {
+          ptsEl.textContent = 'Fail';
+          ptsEl.dataset.state = 'fail';
+          return;
+        }
+        const parsedUnits = engine.parseUnits(row.units);
+        if (engine.NUMERIC_GRADES.has(grade) && parsedUnits !== null && parsedUnits > 0) {
+          const pts = Math.round(parsedUnits * Number(grade) * 10000) / 10000;
+          ptsEl.textContent = pts.toFixed(2);
+          ptsEl.dataset.state = Number(grade) < engine.MIN_ACADEMIC_GRADE ? 'fail' : 'active';
+          return;
+        }
+        ptsEl.textContent = '—';
+        ptsEl.dataset.state = 'muted';
       }
 
       function syncUnitsState(row, unitsInput, unitsNote) {
@@ -1895,6 +2156,7 @@
           ledgerMetaEl.textContent = `${unitsText}, ${rows.length} row${rows.length === 1 ? '' : 's'}`;
         }
 
+        renderGauge(result);
         renderCalcBreakdown(result);
 
         dlPillEl.dataset.tier = result.deansList.tier;
@@ -1932,6 +2194,18 @@
           criteriaFrag.appendChild(li);
         });
         criteriaListEl.replaceChildren(criteriaFrag);
+      }
+
+      function renderGauge(result) {
+        const pct = engine.getGaugePercent(result.gpa);
+        gaugeFillEl.style.width = `${pct}%`;
+        gaugeFillEl.dataset.tier = result.deansList.tier;
+        if (result.gpa === null) {
+          gaugeThumbEl.hidden = true;
+        } else {
+          gaugeThumbEl.hidden = false;
+          gaugeThumbEl.style.left = `${pct}%`;
+        }
       }
 
       function renderCalcBreakdown(result) {

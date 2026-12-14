@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "world": "late-night-taft-study",
+  "mode": "operate",
+  "colorScheme": "dark",
+  "tokens": {
+    "color": {
+      "bgDesk": "#0E1A14",
+      "bgRail": "#14241C",
+      "bgInput": "#0B1510",
+      "bgHover": "#192D23",
+      "borderSeam": "#233B2E",
+      "borderControl": "#2B4738",
+      "borderHover": "#3D634F",
+      "inkPrimary": "#F1F4EE",
+      "inkSecondary": "#A5B9AD",
+      "inkPlaceholder": "#7F988A",
+      "brass": "#D9A441",
+      "brassFill": "#C89432",
+      "brassOn": "#0B1510",
+      "passInk": "#5CD693",
+      "passBg": "#122E20",
+      "warnInk": "#F0B95B",
+      "warnBg": "#2A2010",
+      "failInk": "#F48A82",
+      "failBg": "#2C1616"
+    },
+    "typography": {
+      "sans": "\"Segoe UI Variable\", \"Segoe UI\", -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", Arial, sans-serif",
+      "mono": "\"Consolas\", \"Cascadia Mono\", \"SFMono-Regular\", ui-monospace, monospace",
+      "baseSizePx": 16,
+      "gpaDisplayRem": 2.75
+    },
+    "layout": {
+      "maxWidthPx": 1320,
+      "railWidthPx": 396,
+      "mobileBreakpointPx": 960
+    }
+  }
+}

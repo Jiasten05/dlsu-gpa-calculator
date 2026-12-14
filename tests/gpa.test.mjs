@@ -374,3 +374,17 @@ test('buildReceiptModel formats items, fallbacks, custom termLabel, criteria, an
   assert.deepEqual(receiptAgain.barcodeBars, receipt.barcodeBars);
 });
 
+test('getGaugePercent maps 0.0-4.0 GPA to 0-100 and clamps out-of-range or null safely', () => {
+  const engine = loadEngine();
+  assert.equal(engine.getGaugePercent(null), 0);
+  assert.equal(engine.getGaugePercent(undefined), 0);
+  assert.equal(engine.getGaugePercent(Number.NaN), 0);
+  assert.equal(engine.getGaugePercent(0), 0);
+  assert.equal(engine.getGaugePercent(2.0), 50);
+  assert.equal(engine.getGaugePercent(3.0), 75);
+  assert.equal(engine.getGaugePercent(3.4), 85);
+  assert.equal(engine.getGaugePercent(4.0), 100);
+  assert.equal(engine.getGaugePercent(-0.5), 0);
+  assert.equal(engine.getGaugePercent(4.5), 100);
+});
+
