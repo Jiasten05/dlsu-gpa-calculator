@@ -4,6 +4,8 @@ A single-term GPA calculator and Dean's List checker for De La Salle University 
 
 Live version: https://jiasten05.github.io/dlsu-gpa-calculator/
 
+Current version: `v2.0.0` ([Changelog](CHANGELOG.md), [GitHub Releases](https://github.com/Jiasten05/dlsu-gpa-calculator/releases))
+
 ## What it does
 
 - Calculates Term GPA on the DLSU 4.0 grading scale (`4.0` to `0.0` in `0.5` steps), plus `W` (Withdrawn) and `P`/`F` (non-academic Pass/Fail).

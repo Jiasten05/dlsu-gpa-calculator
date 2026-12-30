@@ -257,6 +257,13 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .brand h1 {
       margin: 0;
       font-size: 1.1875rem;
@@ -264,6 +271,29 @@
       line-height: 1.2;
       letter-spacing: -0.024em;
       color: var(--label-primary);
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--fill-tertiary);
+      border: 0.5px solid var(--separator-strong);
+      color: var(--label-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .version-badge:hover {
+      background: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
     .brand p {
@@ -1832,7 +1862,10 @@
             </svg>
           </div>
           <div>
-            <h1>DLSU Term GPA Calculator</h1>
+            <div class="brand-title-row">
+              <h1>DLSU Term GPA Calculator</h1>
+              <a class="version-badge" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer" aria-label="Version 2.0.0 release notes">v2.0.0</a>
+            </div>
             <p>Check your Term GPA and Dean's List eligibility.</p>
           </div>
         </div>
@@ -2252,6 +2285,7 @@
     (() => {
       'use strict';
 
+      const APP_VERSION = '2.0.0';
       const STORAGE_KEY = 'dlsu-gpa-calculator:v1';
       const MIN_DL_UNITS = 12;
       const FIRST_HONORS_MIN = 3.4;
