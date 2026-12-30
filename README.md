@@ -12,7 +12,7 @@ You do not need to download any files from GitHub to use this.
 
 1. Open https://jiasten05.github.io/dlsu-gpa-calculator/ on your laptop or phone.
 2. Save it as an offline app (optional):
-   - Chrome or Edge on a laptop: click `Install App` in the top bar, or click the small install icon on the right side of the address bar.
+   - Chrome or Edge on a laptop: click the small install icon on the right side of the address bar (or open the browser menu and choose `Install Kwatro`).
    - Safari on iPhone or iPad: tap the Share button at the bottom, scroll down, and tap `Add to Home Screen`.
    - Chrome on Android: tap the three-dot menu in the top right and tap `Install app` or `Add to Home screen`.
 
