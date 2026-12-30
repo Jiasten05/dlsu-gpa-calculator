@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#000000" id="theme-color-meta">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="DLSU GPA">
+  <meta name="apple-mobile-web-app-title" content="Kwatro">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>DLSU Term GPA Calculator</title>
+  <title>Kwatro — DLSU Term GPA Calculator</title>
   <style>
     /* =========================================================================
        Apple HIG Two-Layer Liquid Glass System — DLSU Green & Black (Default Dark)
@@ -1865,8 +1865,8 @@
             </svg>
           </div>
           <div>
-            <h1>DLSU Term GPA Calculator</h1>
-            <p>Check your Term GPA and Dean's List eligibility.</p>
+            <h1>Kwatro</h1>
+            <p>DLSU Term GPA &amp; Dean's List calculator.</p>
           </div>
         </div>
 
@@ -2088,7 +2088,7 @@
     </main>
 
     <footer class="app-footer">
-      <a id="app-version-indicator" class="app-version-indicator" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" aria-label="DLSU Term GPA Calculator version 2.2.0">v2.2.0</a>
+      <a id="app-version-indicator" class="app-version-indicator" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.3.0" target="_blank" rel="noopener noreferrer" aria-label="Kwatro version 2.3.0">v2.3.0</a>
     </footer>
 
     <div id="live-announcer" class="sr-only" aria-live="polite"></div>
@@ -2297,7 +2297,7 @@
     (() => {
       'use strict';
 
-      const APP_VERSION = '2.2.0';
+      const APP_VERSION = '2.3.0';
       const STORAGE_KEY = 'dlsu-gpa-calculator:v1';
       const MIN_DL_UNITS = 12;
       const FIRST_HONORS_MIN = 3.4;
@@ -2590,7 +2590,7 @@
       function formatPlainTextSummary(rows, result) {
         const calc = result || calculateTermGpa(rows);
         const lines = [
-          `DLSU Term GPA Summary`,
+          `Kwatro — DLSU Term GPA Summary`,
           `Term GPA: ${calc.gpaFormatted}`,
           `Dean's List: ${calc.deansList.label}`,
           `Academic Units: ${formatUnits(calc.academicUnits)}`,
@@ -5124,7 +5124,7 @@
           ? 'Offline'
           : (navigator.onLine === false ? 'Offline' : 'Live');
         versionIndicatorEl.textContent = `v${engine.APP_VERSION} · ${modeLabel}`;
-        versionIndicatorEl.setAttribute('aria-label', `DLSU Term GPA Calculator version ${engine.APP_VERSION} (${modeLabel})`);
+        versionIndicatorEl.setAttribute('aria-label', `Kwatro version ${engine.APP_VERSION} (${modeLabel})`);
       }
       updateVersionIndicator();
       window.addEventListener('online', updateVersionIndicator);
@@ -5164,7 +5164,7 @@
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         if (installAppBtn) installAppBtn.hidden = true;
-        announce('DLSU Term GPA Calculator installed for offline use.');
+        announce('Kwatro installed for offline use.');
       });
 
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
