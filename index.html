@@ -379,6 +379,10 @@
       white-space: nowrap;
     }
 
+    .btn[hidden] {
+      display: none;
+    }
+
     .btn:hover {
       background-color: var(--glass-btn-hover);
       border-color: var(--separator-strong);
@@ -1756,6 +1760,13 @@
       .btn-icon-only {
         width: 44px;
         min-height: 44px;
+      }
+    }
+
+    /* Show PWA Install App button on desktop/PC only */
+    @media (hover: none), (pointer: coarse) {
+      #install-app-btn {
+        display: none;
       }
     }
 
@@ -5143,7 +5154,22 @@
       syncThemeColorMeta();
       themeButtons.forEach((btn) => btn.addEventListener('click', syncThemeColorMeta));
 
+      function isDesktopInstallEnvironment() {
+        const hasMobileUA =
+          navigator.userAgentData?.mobile === true ||
+          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isTouchPrimary =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(hover: none), (pointer: coarse)').matches;
+        const isStandalone =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(display-mode: standalone)').matches;
+        return !hasMobileUA && !isTouchPrimary && !isStandalone;
+      }
+
       window.addEventListener('beforeinstallprompt', (event) => {
+        if (!isDesktopInstallEnvironment()) return;
         event.preventDefault();
         deferredInstallPrompt = event;
         if (installAppBtn) installAppBtn.hidden = false;
