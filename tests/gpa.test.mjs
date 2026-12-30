@@ -555,3 +555,107 @@ test('parseArchersHubText pairs column-split OCR output and reconstructOcrRowsFr
   );
 });
 
+test('parseArchersHubText fixes 2-decimal O-for-0, colon/spaced decimals, O-in-digit codes, and extra pill borders', () => {
+  const engine = loadEngine();
+  const noisyBrowserOcr = `
+    CCINFOM-INFORMATION MANAGEMENT   3.OO   ©4.OO
+    ISENTAR-ENTERPRISE ARCHITECTURE  3:00   G3.5O
+    CSMATH1-DIFFERENTIAL CALCULUS    3.00   Q3 . 00
+    GEDANCE-RHYTHMIC ACTIVITIES      2.00   2;50
+    GEWORLD-CONTEMPORARY WORLD       3.00   I.5O
+    NSTP1O1-CIVIC WELFARE TRAINING   0.00   P
+    SAS3OOO-STUDENT AFFAIRS SEMINAR  0.00   P
+    PHYSELE-ELECTIVE PHYSICS         3.00   O.00
+  `;
+
+  const parsed = engine.parseArchersHubText(noisyBrowserOcr);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parsed.map(({ subject, units, grade }) => ({ subject, units, grade })))),
+    [
+      { subject: 'CCINFOM', units: '3', grade: '4.0' },
+      { subject: 'ISENTAR', units: '3', grade: '3.5' },
+      { subject: 'CSMATH1', units: '3', grade: '3.0' },
+      { subject: 'GEDANCE', units: '2', grade: '2.5' },
+      { subject: 'GEWORLD', units: '3', grade: '1.5' },
+      { subject: 'NSTP101', units: '0', grade: 'P' },
+      { subject: 'SAS3000', units: '0', grade: 'P' },
+      { subject: 'PHYSELE', units: '3', grade: '0.0' },
+    ]
+  );
+});
+
+test('pickBestOcrResult prefers exact SGPA and credits match across multi-pass browser OCR candidates', () => {
+  const engine = loadEngine();
+  const expected = { sgpa: '3.029', credits: 17 };
+
+  const pass1WrongGrade = {
+    label: 'pass1',
+    rawText: 'pass 1 text',
+    rows: [
+      { subject: 'CCINFOM', units: '3', grade: '4.0', needsReview: false },
+      { subject: 'ISENTAR', units: '3', grade: '3.5', needsReview: false }, // misread 3.0 as 3.5 -> SGPA 3.118
+      { subject: 'ISOPRES', units: '3', grade: '2.5', needsReview: false },
+      { subject: 'ISSYSAD', units: '3', grade: '2.0', needsReview: false },
+      { subject: 'PE2FTEX', units: '2', grade: '4.0', needsReview: false },
+      { subject: 'SOLLDT1', units: '3', grade: '3.0', needsReview: false },
+    ],
+  };
+
+  const pass2Exact = {
+    label: 'pass2',
+    rawText: 'pass 2 text',
+    rows: [
+      { subject: 'CCINFOM', units: '3', grade: '4.0', needsReview: false },
+      { subject: 'ISENTAR', units: '3', grade: '3.0', needsReview: false }, // exact -> SGPA 3.029
+      { subject: 'ISOPRES', units: '3', grade: '2.5', needsReview: false },
+      { subject: 'ISSYSAD', units: '3', grade: '2.0', needsReview: false },
+      { subject: 'PE2FTEX', units: '2', grade: '4.0', needsReview: false },
+      { subject: 'SOLLDT1', units: '3', grade: '3.0', needsReview: false },
+    ],
+  };
+
+  const winner = engine.pickBestOcrResult([pass1WrongGrade, pass2Exact], expected);
+  assert.equal(winner.label, 'pass2');
+  assert.equal(winner.exactMatch, true);
+
+  // Without an expected summary, prefer more clean rows over fewer or review-flagged rows
+  const sparse = {
+    label: 'sparse',
+    rawText: '',
+    rows: [{ subject: 'CCINFOM', units: '3', grade: '4.0', needsReview: true }],
+  };
+  const richer = {
+    label: 'richer',
+    rawText: '',
+    rows: [
+      { subject: 'CCINFOM', units: '3', grade: '4.0', needsReview: false },
+      { subject: 'ISENTAR', units: '3', grade: '3.0', needsReview: false },
+    ],
+  };
+  const noSummaryWinner = engine.pickBestOcrResult([sparse, richer], { sgpa: null, credits: null });
+  assert.equal(noSummaryWinner.label, 'richer');
+});
+
+test('mergeOcrRowSets recovers missing courses from secondary pass and replaces review-flagged rows', () => {
+  const engine = loadEngine();
+  const primary = [
+    { subject: 'CCINFOM', units: '3', grade: '4.0', needsReview: false },
+    { subject: 'ISENTAR', units: '3', grade: '3.0', needsReview: true },
+  ];
+  const secondary = [
+    { subject: 'ISENTAR', units: '3', grade: '3.0', needsReview: false },
+    { subject: 'PE2FTEX', units: '2', grade: '4.0', needsReview: false },
+  ];
+
+  const merged = engine.mergeOcrRowSets(primary, secondary);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(merged)),
+    [
+      { subject: 'CCINFOM', units: '3', grade: '4.0', needsReview: false },
+      { subject: 'ISENTAR', units: '3', grade: '3.0', needsReview: false },
+      { subject: 'PE2FTEX', units: '2', grade: '4.0', needsReview: false },
+    ]
+  );
+});
+
+

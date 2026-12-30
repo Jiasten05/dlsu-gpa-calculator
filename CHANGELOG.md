@@ -2,6 +2,13 @@
 
 Version history for the DLSU Term GPA Calculator.
 
+## v2.2.0 (2026-12-30)
+
+- Upgraded the live browser and PWA screenshot scanner to load Tesseract's higher-accuracy `4.0.0_best_int` English LSTM weights when online (cached in IndexedDB for offline reuse) while falling back seamlessly to the bundled `vendor/ocr/` files when offline.
+- Improved canvas preprocessing with 2.5x to 3x adaptive upscaling, a 32px white margin, a 3x3 unsharp mask, and pastel-only green pill cleanup so dark-green ArchersHub grade numerals stay intact.
+- Added automatic 2-pass SGPA-guided verification (`PSM 6` balanced pass followed by a `PSM 11` high-contrast pass when needed) on a reused Tesseract worker, scoring and merging candidates against the screenshot's ArchersHub SGPA and credits badges.
+- Hardened the ArchersHub OCR parser for 2-decimal `O`-for-`0` misreads (`4.OO`, `3.5O`, `O.00`), colon or spaced decimal separators (`3:00`, `3 . 00`), `O`-adjacent-to-digit course codes (`SAS3OOO`, `NSTP1O1`), and extra oval pill borders, expanding the test suite to 26 passing tests.
+
 ## v2.1.0 (2026-12-30)
 
 - Added Progressive Web App (PWA) support (`manifest.webmanifest`, `sw.js`, SVG/PNG app icons, and an Install App button when supported) so the GitHub Pages site installs as an offline desktop or mobile app in one click, caching the offline Tesseract OCR bundle.

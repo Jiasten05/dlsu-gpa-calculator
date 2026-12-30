@@ -1870,7 +1870,7 @@
           <div>
             <div class="brand-title-row">
               <h1>DLSU Term GPA Calculator</h1>
-              <a class="version-badge" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" aria-label="Version 2.1.0 release notes">v2.1.0</a>
+              <a class="version-badge" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" aria-label="Version 2.2.0 release notes">v2.2.0</a>
             </div>
             <p>Check your Term GPA and Dean's List eligibility.</p>
           </div>
@@ -2299,7 +2299,7 @@
     (() => {
       'use strict';
 
-      const APP_VERSION = '2.1.0';
+      const APP_VERSION = '2.2.0';
       const STORAGE_KEY = 'dlsu-gpa-calculator:v1';
       const MIN_DL_UNITS = 12;
       const FIRST_HONORS_MIN = 3.4;
@@ -2792,10 +2792,18 @@
 
       function normalizeOcrNumbers(text) {
         return String(text || '')
-          .replace(/(\d)[,·](\d)/g, '$1.$2')
-          .replace(/([0-4])\.[Oo](?!\w)/g, '$1.0')
-          .replace(/(^|[^\w])[Oo]\.0(?!\w)/g, '$10.0')
-          .replace(/(^|[^\w])[Il]\.([05]0?)(?!\w)/g, '$11.$2');
+          // Normalize spaced or misread decimal separators (e.g. "3 . 00", "3:00", "2;50", "3,50")
+          .replace(/([0-9IlOo])\s*[,·:;.]\s*([0-9Oo]{1,2})(?!\w)/g, '$1.$2')
+          // Fix O/o mistaken for 0 after a decimal point (e.g. "4.OO", "3.5O", "3.O0", "3.O")
+          .replace(/([0-4IlOo])\.([05Oo])([0Oo])?(?!\w)/g, (_, whole, d1, d2 = '') => {
+            const cleanD1 = /[Oo]/.test(d1) ? '0' : d1;
+            const cleanD2 = d2 ? (/[Oo]/.test(d2) ? '0' : d2) : '';
+            return `${whole}.${cleanD1}${cleanD2}`;
+          })
+          // Fix leading O/o mistaken for 0 before .0 / .00
+          .replace(/(^|[^\w])[Oo]\.00?(?!\w)/g, '$10.00')
+          // Fix leading I/l/| mistaken for 1 before .0 / .5 / .00 / .50
+          .replace(/(^|[^\w])[Il|]\.([05]0?)(?!\w)/g, '$11.$2');
       }
 
       function isSummaryOrHeaderLine(line) {
@@ -2804,8 +2812,13 @@
 
       function normalizeCourseCodeOcr(code) {
         let fixed = String(code || '').toUpperCase();
-        // Fix I/l mistaken for 1 when adjacent to digits (e.g. NSTP10I -> NSTP101, STTI01A -> STT101A)
-        fixed = fixed.replace(/(?<=\d)I|I(?=\d)/g, '1');
+        // Fix I/O mistaken for 1/0 when adjacent to digits (loop handles runs like SAS3OOO -> SAS3000)
+        let prev = '';
+        while (fixed !== prev) {
+          prev = fixed;
+          fixed = fixed.replace(/(?<=\d)I|I(?=\d)/g, '1');
+          fixed = fixed.replace(/(?<=\d)O|O(?=\d)/g, '0');
+        }
         // Fix trailing I mistaken for part-number 1 in 7-char DLSU codes (e.g. SOLLDTI -> SOLLDT1, CCPROGI -> CCPROG1)
         if (/^[A-Z]{6}I$/.test(fixed) && !/(?:AI|UI|PI|API|GUI|FILI|SEMI|MINI|OMNI|ANTI)$/.test(fixed)) {
           fixed = `${fixed.slice(0, 6)}1`;
@@ -2832,8 +2845,8 @@
       function normalizeDlsuGradeToken(rawToken) {
         const raw = String(rawToken || '').trim().toUpperCase();
         if (!raw) return null;
-        // Handle ArchersHub oval pill borders read by OCR as (, ), C, O, |, [ around grades like (4.00) or C3.00)
-        const pillMatch = raw.match(/^[(\[|{CO]?([0-4]\.[05]0?)[)\]|}CO]?$/);
+        // Handle ArchersHub oval pill borders read by OCR as (, ), C, O, ©, G, Q, |, [ around grades like (4.00) or ©4.00
+        const pillMatch = raw.match(/^[(\[|{CO©GQ]?([0-4]\.[05]0?)[)\]|}CO©GQ]?$/);
         if (pillMatch) {
           const val = Number(pillMatch[1]);
           if (val >= 0 && val <= 4) {
@@ -3076,6 +3089,97 @@
         return detected;
       }
 
+      /**
+       * Merge detected course rows from a primary and secondary OCR pass,
+       * upgrading review-flagged entries and recovering missed courses without duplicating codes.
+       */
+      function mergeOcrRowSets(primaryRows, secondaryRows) {
+        const merged = [];
+        const indexByCode = new Map();
+        const safePrimary = Array.isArray(primaryRows) ? primaryRows : [];
+        const safeSecondary = Array.isArray(secondaryRows) ? secondaryRows : [];
+
+        safePrimary.forEach((row) => {
+          if (!row || !row.subject) return;
+          const key = String(row.subject).trim().toUpperCase();
+          if (!key || indexByCode.has(key)) return;
+          indexByCode.set(key, merged.length);
+          merged.push({ ...row });
+        });
+
+        safeSecondary.forEach((row) => {
+          if (!row || !row.subject) return;
+          const key = String(row.subject).trim().toUpperCase();
+          if (!key) return;
+          if (!indexByCode.has(key)) {
+            indexByCode.set(key, merged.length);
+            merged.push({ ...row });
+          } else {
+            const existingIdx = indexByCode.get(key);
+            if (merged[existingIdx].needsReview && !row.needsReview) {
+              merged[existingIdx] = { ...row };
+            }
+          }
+        });
+
+        return merged;
+      }
+
+      /**
+       * Score multi-pass OCR candidates against ArchersHub SGPA/Credits badges and row completeness.
+       */
+      function pickBestOcrResult(candidates, expectedSummary = { sgpa: null, credits: null }) {
+        const list = Array.isArray(candidates) ? candidates : [];
+        if (list.length === 0) {
+          return { label: 'empty', rawText: '', rows: [], exactMatch: false, matchesGpa: false, matchesCredits: false };
+        }
+        const expSgpa = expectedSummary && expectedSummary.sgpa ? expectedSummary.sgpa : null;
+        const expCredits = expectedSummary && expectedSummary.credits !== null && expectedSummary.credits !== undefined
+          ? expectedSummary.credits
+          : null;
+
+        let best = null;
+        let bestScore = -Infinity;
+
+        list.forEach((cand) => {
+          const candRows = Array.isArray(cand && cand.rows) ? cand.rows : [];
+          const calc = calculateTermGpa(candRows.map((r, i) => ({
+            id: `cand-${i}`,
+            subject: r.subject,
+            units: r.units,
+            grade: r.grade,
+          })));
+
+          const matchesGpa = Boolean(expSgpa && candRows.length > 0 && calc.gpaFormatted === expSgpa);
+          const matchesCredits = Boolean(expCredits !== null && candRows.length > 0 && calc.academicUnits === expCredits);
+          const exactMatch = Boolean(expSgpa && matchesGpa && (expCredits === null || matchesCredits));
+
+          const reviewCount = candRows.filter((r) => r.needsReview).length;
+          const cleanCount = candRows.length - reviewCount;
+          const score =
+            (exactMatch ? 100000 : 0) +
+            (matchesGpa ? 20000 : 0) +
+            (matchesCredits ? 5000 : 0) +
+            cleanCount * 100 +
+            candRows.length * 40 -
+            reviewCount * 35;
+
+          if (score > bestScore) {
+            bestScore = score;
+            best = {
+              label: cand.label || 'pass',
+              rawText: cand.rawText || '',
+              rows: candRows,
+              exactMatch,
+              matchesGpa,
+              matchesCredits,
+            };
+          }
+        });
+
+        return best;
+      }
+
       globalThis.DlsuGpaEngine = {
         STORAGE_KEY,
         GRADE_OPTIONS,
@@ -3092,6 +3196,8 @@
         extractTermLabelFromText,
         extractExpectedSummaryFromText,
         parseArchersHubText,
+        mergeOcrRowSets,
+        pickBestOcrResult,
         createRow,
         createDefaultRows,
         calculateTermGpa,
@@ -4311,7 +4417,14 @@
           langPath: 'https://unpkg.com/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
         },
       ];
+      const TESSERACT_BEST_LANG_URLS = [
+        'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+        'https://unpkg.com/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+      ];
       let activeOcrConfig = null;
+      let cachedOcrWorker = null;
+      let cachedOcrModelQuality = 'offline';
+      let currentScanPhase = 'pass1';
 
       function getLocalOcrConfig() {
         if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
@@ -4325,6 +4438,190 @@
           corePath: base,
           langPath: base,
         };
+      }
+
+      async function getOrCreateOcrWorker(Tesseract, config) {
+        if (cachedOcrWorker) {
+          return { worker: cachedOcrWorker, quality: cachedOcrModelQuality };
+        }
+
+        const logger = (msg) => {
+          if (!msg || typeof msg.progress !== 'number') return;
+          if (msg.status === 'loading language traineddata') {
+            const pct = 18 + Math.round(msg.progress * 14);
+            updateScanProgress(pct, 'Loading high-accuracy OCR model...', 'Cached locally after first download');
+          } else if (msg.status === 'recognizing text') {
+            if (currentScanPhase === 'pass2') {
+              const pct = 62 + Math.round(msg.progress * 34);
+              updateScanProgress(pct, `Verifying with high-contrast pass (${Math.round(msg.progress * 100)}%)...`, 'Cross-checking grades against ArchersHub SGPA');
+            } else {
+              const pct = 32 + Math.round(msg.progress * 44);
+              updateScanProgress(pct, `Reading ArchersHub grades (${Math.round(msg.progress * 100)}%)...`, cachedOcrModelQuality === 'best' ? 'High-accuracy browser OCR (cached offline)' : '100% offline local OCR bundle');
+            }
+          }
+        };
+
+        // Try high-accuracy 4.0.0_best_int LSTM weights first (cached in IndexedDB for offline PWA reuse),
+        // while keeping the fast local worker/WASM core; fall back seamlessly to bundled vendor/ocr/.
+        const langCandidates = [];
+        if (navigator.onLine !== false && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+          TESSERACT_BEST_LANG_URLS.forEach((url) => {
+            langCandidates.push({ langPath: url, cacheMethod: 'write', quality: 'best' });
+          });
+        }
+        langCandidates.push({ langPath: config.langPath, cacheMethod: config.offline ? 'none' : 'write', quality: 'offline' });
+
+        let lastErr = null;
+        for (let i = 0; i < langCandidates.length; i += 1) {
+          const cand = langCandidates[i];
+          cachedOcrModelQuality = cand.quality;
+          try {
+            const worker = await Tesseract.createWorker('eng', 1, {
+              workerPath: config.workerPath,
+              corePath: config.corePath,
+              langPath: cand.langPath,
+              gzip: true,
+              workerBlobURL: !config.offline,
+              cacheMethod: cand.cacheMethod,
+              logger,
+            });
+            cachedOcrWorker = worker;
+            return { worker, quality: cand.quality };
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('Could not initialize OCR worker.');
+      }
+
+      async function resetCachedOcrWorker() {
+        if (!cachedOcrWorker) return;
+        const w = cachedOcrWorker;
+        cachedOcrWorker = null;
+        try {
+          await w.terminate();
+        } catch {}
+      }
+
+      function applyUnsharpMask(gray, width, height, amount = 0.55) {
+        const out = new Uint8ClampedArray(gray.length);
+        for (let y = 0; y < height; y += 1) {
+          const yPrev = Math.max(0, y - 1) * width;
+          const yCurr = y * width;
+          const yNext = Math.min(height - 1, y + 1) * width;
+          for (let x = 0; x < width; x += 1) {
+            const xPrev = Math.max(0, x - 1);
+            const xNext = Math.min(width - 1, x + 1);
+            const center = gray[yCurr + x];
+            const blur = (
+              gray[yPrev + xPrev] + gray[yPrev + x] + gray[yPrev + xNext] +
+              gray[yCurr + xPrev] + center + gray[yCurr + xNext] +
+              gray[yNext + xPrev] + gray[yNext + x] + gray[yNext + xNext]
+            ) / 9;
+            out[yCurr + x] = Math.max(0, Math.min(255, Math.round(center + amount * (center - blur))));
+          }
+        }
+        return out;
+      }
+
+      async function loadImageElementFromFile(file) {
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          return await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Could not read image file.'));
+            el.src = imgUrl;
+          });
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+        }
+      }
+
+      function renderPreprocessedCanvas(img, mode = 'balanced') {
+        // Upscale small screenshots 2.5x-3x so 11px ArchersHub digits reach 28px+ LSTM x-height
+        const targetScale = img.naturalWidth <= 1100 ? 3 : (img.naturalWidth <= 1800 ? 2.5 : 2);
+        const maxScaleW = 3600 / Math.max(1, img.naturalWidth);
+        const maxScaleH = 4600 / Math.max(1, img.naturalHeight);
+        const scale = Math.max(1, Math.min(targetScale, maxScaleW, maxScaleH));
+
+        const innerW = Math.max(1, Math.round(img.naturalWidth * scale));
+        const innerH = Math.max(1, Math.round(img.naturalHeight * scale));
+        const pad = 32;
+        const width = innerW + pad * 2;
+        const height = innerH + pad * 2;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, pad, pad, innerW, innerH);
+
+        const frame = ctx.getImageData(pad, pad, innerW, innerH);
+        const data = frame.data;
+        const pixelCount = innerW * innerH;
+        let lumSum = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        }
+        const isDarkScreenshot = (lumSum / Math.max(1, pixelCount)) < 128;
+
+        const gray = new Uint8ClampedArray(pixelCount);
+        for (let p = 0, i = 0; p < pixelCount; p += 1, i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          let v = 0.299 * r + 0.587 * g + 0.114 * b;
+
+          if (!isDarkScreenshot) {
+            if (mode === 'balanced') {
+              // Erase only light pastel green pill fills so dark-green grade text stays crisp
+              if (v > 175 && g > r + 8 && g > b + 6) {
+                v = 255;
+              }
+            } else {
+              // High-contrast pass: also clear medium-green oval pill borders while keeping dark text
+              if (g > r + 14 && g > b + 12 && v > 130) {
+                v = 255;
+              }
+            }
+          } else {
+            v = 255 - v;
+          }
+
+          gray[p] = Math.max(0, Math.min(255, Math.round(v)));
+        }
+
+        const sharpened = applyUnsharpMask(gray, innerW, innerH, mode === 'high-contrast' ? 0.75 : 0.5);
+
+        for (let p = 0, i = 0; p < pixelCount; p += 1, i += 4) {
+          let v = sharpened[p];
+          if (mode === 'high-contrast') {
+            if (v > 218) {
+              v = 255;
+            } else if (v < 115) {
+              v = Math.max(0, Math.round(v * 0.55));
+            } else {
+              v = Math.max(0, Math.min(255, Math.round((v - 155) * 2.5 + 135)));
+            }
+          } else if (v > 236) {
+            v = 255;
+          } else {
+            v = Math.max(0, Math.min(255, Math.round((v - 175) * 1.65 + 165)));
+          }
+          data[i] = v;
+          data[i + 1] = v;
+          data[i + 2] = v;
+          data[i + 3] = 255;
+        }
+
+        ctx.putImageData(frame, pad, pad);
+        return { canvas, isDarkScreenshot };
       }
 
       function loadScriptUrl(url, useCrossOrigin = false) {
@@ -4370,72 +4667,6 @@
           throw new Error('Could not load the offline OCR bundle (vendor/ocr/). Make sure you launched via Open Calculator.cmd or use the Paste Text tab.');
         })();
         return tesseractLoadPromise;
-      }
-
-      async function preprocessScreenshotForOcr(file) {
-        const imgUrl = URL.createObjectURL(file);
-        try {
-          const img = await new Promise((resolve, reject) => {
-            const el = new Image();
-            el.onload = () => resolve(el);
-            el.onerror = () => reject(new Error('Could not read image file.'));
-            el.src = imgUrl;
-          });
-
-          // Always upscale desktop/mobile screenshots (~2x) so small 11px grade digits become crisp 22px+ glyphs
-          const scale = img.naturalWidth <= 2000 ? 2 : Math.min(2, 3800 / Math.max(1, img.naturalWidth));
-          const width = Math.min(3800, Math.max(1, Math.round(img.naturalWidth * scale)));
-          const height = Math.min(4800, Math.max(1, Math.round(img.naturalHeight * scale)));
-
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const frame = ctx.getImageData(0, 0, width, height);
-          const data = frame.data;
-          let lumSum = 0;
-          const totalPx = data.length / 4;
-
-          for (let i = 0; i < data.length; i += 4) {
-            lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          }
-          const isDarkScreenshot = (lumSum / Math.max(1, totalPx)) < 128;
-
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-
-            // On light ArchersHub screenshots, erase light/medium green pill ovals so grades read cleanly without borders
-            if (!isDarkScreenshot && g > r + 14 && g > b + 12 && r > 55) {
-              data[i] = 255;
-              data[i + 1] = 255;
-              data[i + 2] = 255;
-              continue;
-            }
-
-            let v = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (isDarkScreenshot) v = 255 - v;
-
-            // Deepen subtle gray text (like ArchersHub's gray grade numerals) while keeping page background pure white
-            if (v > 232) {
-              v = 255;
-            } else {
-              v = Math.max(0, Math.min(255, (v - 165) * 2.1 + 140));
-            }
-            data[i] = v;
-            data[i + 1] = v;
-            data[i + 2] = v;
-          }
-          ctx.putImageData(frame, 0, 0);
-          return { canvas, isDarkScreenshot };
-        } finally {
-          URL.revokeObjectURL(imgUrl);
-        }
       }
 
       function updateScanVerifyBanner() {
@@ -4606,56 +4837,105 @@
         updateScanProgress(8, 'Preparing screenshot...', 'Optimizing contrast for OCR');
 
         try {
-          let ocrWords = [];
-          let fallbackText = '';
           let engineLabel = 'Windows Native OCR (offline)';
+          let rawText = '';
+          let combinedSummaryText = '';
 
-          updateScanProgress(25, 'Scanning with Windows Native OCR...', 'Fast 100% offline recognition');
-          const nativeRes = await tryWindowsNativeOcr(file);
+          const isLocalhost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+          if (isLocalhost) {
+            updateScanProgress(20, 'Checking local OCR engine...', 'Looking for Windows Native OCR');
+          }
+          const nativeRes = isLocalhost ? await tryWindowsNativeOcr(file) : null;
 
           if (nativeRes) {
-            ocrWords = Array.isArray(nativeRes.words) ? nativeRes.words : [];
-            fallbackText = typeof nativeRes.text === 'string' ? nativeRes.text : '';
+            const ocrWords = Array.isArray(nativeRes.words) ? nativeRes.words : [];
+            const fallbackText = typeof nativeRes.text === 'string' ? nativeRes.text : '';
             updateScanProgress(85, 'Parsing ArchersHub table...', engineLabel);
+            const reconstructedText = engine.reconstructOcrRowsFromWords(ocrWords);
+            combinedSummaryText = `${reconstructedText}\n${fallbackText}`;
+            scanExpectedSummary = engine.extractExpectedSummaryFromText(combinedSummaryText);
+
+            const nativeCandidates = [
+              { label: 'native-words', rawText: reconstructedText, rows: engine.parseArchersHubText(reconstructedText) },
+              { label: 'native-raw', rawText: fallbackText, rows: engine.parseArchersHubText(fallbackText) },
+            ];
+            const bestNative = engine.pickBestOcrResult(nativeCandidates, scanExpectedSummary);
+            scanDraftRows = bestNative.rows;
+            rawText = bestNative.rawText || reconstructedText || fallbackText;
           } else {
-            engineLabel = 'Local Tesseract OCR (offline)';
-            const { canvas, isDarkScreenshot } = await preprocessScreenshotForOcr(file);
-            updateScanProgress(22, 'Starting offline OCR engine...', isDarkScreenshot ? 'Dark screenshot detected — inverted for accuracy' : '100% local on-device recognition');
+            const img = await loadImageElementFromFile(file);
+            const pass1Prep = renderPreprocessedCanvas(img, 'balanced');
+            updateScanProgress(16, 'Starting browser OCR engine...', pass1Prep.isDarkScreenshot ? 'Dark screenshot detected — inverted and sharpened' : 'Upscaled and sharpened for small grade digits');
 
             const { Tesseract, config } = await loadTesseract();
-            const worker = await Tesseract.createWorker('eng', 1, {
-              workerPath: config.workerPath,
-              corePath: config.corePath,
-              langPath: config.langPath,
-              gzip: true,
-              workerBlobURL: !config.offline,
-              cacheMethod: config.offline ? 'none' : 'write',
-              logger: (msg) => {
-                if (msg && msg.status === 'recognizing text' && typeof msg.progress === 'number') {
-                  const pct = 30 + Math.round(msg.progress * 68);
-                  updateScanProgress(pct, `Reading ArchersHub grades (${Math.round(msg.progress * 100)}%)...`, config.offline ? 'Running 100% offline from local OCR bundle' : 'Processing locally in your browser');
-                }
-              },
+            const { worker, quality } = await getOrCreateOcrWorker(Tesseract, config);
+            engineLabel = quality === 'best' ? 'High-Accuracy Browser OCR' : 'Offline Tesseract OCR';
+
+            // Pass 1: Uniform table-block segmentation on balanced sharpened grayscale
+            currentScanPhase = 'pass1';
+            await worker.setParameters({
+              tessedit_pageseg_mode: '6',
+              preserve_interword_spaces: '1',
             });
+            const pass1Res = await worker.recognize(pass1Prep.canvas);
+            const p1Words = pass1Res && pass1Res.data && Array.isArray(pass1Res.data.words) ? pass1Res.data.words : [];
+            const p1Fallback = (pass1Res && pass1Res.data && pass1Res.data.text) ? pass1Res.data.text : '';
+            const p1Reconstructed = engine.reconstructOcrRowsFromWords(p1Words);
 
-            let ocrResult;
-            try {
-              ocrResult = await worker.recognize(canvas);
-            } finally {
-              await worker.terminate();
+            combinedSummaryText = `${p1Reconstructed}\n${p1Fallback}`;
+            scanExpectedSummary = engine.extractExpectedSummaryFromText(combinedSummaryText);
+
+            const candidates = [
+              { label: 'pass1-words', rawText: p1Reconstructed, rows: engine.parseArchersHubText(p1Reconstructed) },
+              { label: 'pass1-raw', rawText: p1Fallback, rows: engine.parseArchersHubText(p1Fallback) },
+            ];
+            let best = engine.pickBestOcrResult(candidates, scanExpectedSummary);
+
+            // Pass 2 (automatic accuracy boost): run high-contrast sparse-text pass if Pass 1
+            // didn't verify against ArchersHub SGPA/Credits, found < 2 rows, or has review-flagged rows
+            const needsSecondPass = !best.exactMatch && (
+              Boolean(scanExpectedSummary.sgpa) ||
+              best.rows.length < 2 ||
+              best.rows.some((r) => r.needsReview)
+            );
+
+            if (needsSecondPass) {
+              currentScanPhase = 'pass2';
+              updateScanProgress(60, 'Running second high-contrast pass...', 'Double-checking grades and pill borders');
+              const pass2Prep = renderPreprocessedCanvas(img, 'high-contrast');
+              await worker.setParameters({
+                tessedit_pageseg_mode: '11',
+                preserve_interword_spaces: '1',
+              });
+              const pass2Res = await worker.recognize(pass2Prep.canvas);
+              const p2Words = pass2Res && pass2Res.data && Array.isArray(pass2Res.data.words) ? pass2Res.data.words : [];
+              const p2Fallback = (pass2Res && pass2Res.data && pass2Res.data.text) ? pass2Res.data.text : '';
+              const p2Reconstructed = engine.reconstructOcrRowsFromWords(p2Words);
+
+              combinedSummaryText = `${combinedSummaryText}\n${p2Reconstructed}\n${p2Fallback}`;
+              const updatedSummary = engine.extractExpectedSummaryFromText(combinedSummaryText);
+              if (updatedSummary.sgpa || updatedSummary.credits !== null) {
+                scanExpectedSummary = updatedSummary;
+              }
+
+              const p2WordRows = engine.parseArchersHubText(p2Reconstructed);
+              const p2RawRows = engine.parseArchersHubText(p2Fallback);
+              candidates.push(
+                { label: 'pass2-words', rawText: p2Reconstructed, rows: p2WordRows },
+                { label: 'pass2-raw', rawText: p2Fallback, rows: p2RawRows },
+                { label: 'merged-1-2', rawText: p1Reconstructed || p2Reconstructed, rows: engine.mergeOcrRowSets(best.rows, p2WordRows) },
+                { label: 'merged-2-1', rawText: p2Reconstructed || p1Reconstructed, rows: engine.mergeOcrRowSets(p2WordRows, best.rows) }
+              );
+
+              best = engine.pickBestOcrResult(candidates, scanExpectedSummary);
+              engineLabel = `${engineLabel} · 2-pass verified`;
             }
-            ocrWords = ocrResult && ocrResult.data && Array.isArray(ocrResult.data.words) ? ocrResult.data.words : [];
-            fallbackText = (ocrResult && ocrResult.data && ocrResult.data.text) ? ocrResult.data.text : '';
+
+            scanDraftRows = best.rows;
+            rawText = best.rawText || p1Reconstructed || p1Fallback;
           }
 
-          const reconstructedText = engine.reconstructOcrRowsFromWords(ocrWords);
-          const rawText = reconstructedText || fallbackText;
-          scanDraftRows = engine.parseArchersHubText(rawText);
-          if (scanDraftRows.length === 0 && fallbackText && fallbackText !== rawText) {
-            scanDraftRows = engine.parseArchersHubText(fallbackText);
-          }
-          scanExpectedSummary = engine.extractExpectedSummaryFromText(`${rawText}\n${fallbackText}`);
-          const detectedTerm = engine.extractTermLabelFromText(rawText) || engine.extractTermLabelFromText(fallbackText);
+          const detectedTerm = engine.extractTermLabelFromText(rawText) || engine.extractTermLabelFromText(combinedSummaryText);
           if (detectedTerm && !receiptTermInput.value.trim()) {
             receiptTermInput.value = detectedTerm;
           }
@@ -4663,11 +4943,13 @@
           renderScanDraftList(rawText);
           announce(`Scan complete. Found ${scanDraftRows.length} subjects.`);
         } catch (err) {
+          await resetCachedOcrWorker();
           scanDropzone.hidden = false;
           showScanError(err && err.message ? err.message : 'Failed to scan screenshot.');
           updateScanProgress(0, 'Scan interrupted', 'Try again or use the Paste Text tab');
         } finally {
           isScanning = false;
+          currentScanPhase = 'pass1';
           scanAgainBtn.hidden = false;
           scanFileInput.value = '';
         }
