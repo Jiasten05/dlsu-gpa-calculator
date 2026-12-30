@@ -1,6 +1,10 @@
 # Changelog
 
-Version history for the DLSU Term GPA Calculator.
+Version history for **Kwatro** (DLSU Term GPA Calculator).
+
+## v2.3.0 (2026-12-31)
+
+- Rebranded the DLSU Term GPA Calculator to **Kwatro** (`Kwatro — DLSU Term GPA Calculator`) across the app header, browser title, PWA install name (`Kwatro`), Desktop shortcut, local launchers, plain-text summary, and README while preserving all existing saved browser data and links.
 
 ## v2.2.0 (2026-12-30)
 

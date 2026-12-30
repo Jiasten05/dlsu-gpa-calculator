@@ -1,10 +1,10 @@
-# DLSU Term GPA Calculator
+# Kwatro — DLSU Term GPA Calculator
 
-A single-term GPA calculator and Dean's List checker for De La Salle University (DLSU) undergraduate students. You can open it straight in your browser, save it as an offline app on your phone or laptop, or install it locally on Windows or Mac with no coding tools required.
+**Kwatro** is a single-term GPA calculator and Dean's List checker for De La Salle University (DLSU) undergraduate students. You can open it straight in your browser, save it as an offline app on your phone or laptop, or install it locally on Windows or Mac with no coding tools required.
 
 - Open online: https://jiasten05.github.io/dlsu-gpa-calculator/
-- Direct local download (Windows and Mac, 5.7 MB): https://github.com/Jiasten05/dlsu-gpa-calculator/releases/download/v2.2.0/DLSU-GPA-Calculator-v2.2.0.zip
-- Current version: `v2.2.0` ([Changelog](CHANGELOG.md), [All Releases](https://github.com/Jiasten05/dlsu-gpa-calculator/releases))
+- Direct local download (Windows and Mac, ~5.7 MB): https://github.com/Jiasten05/dlsu-gpa-calculator/releases/download/v2.3.0/Kwatro-v2.3.0.zip
+- Current version: `v2.3.0` ([Changelog](CHANGELOG.md), [All Releases](https://github.com/Jiasten05/dlsu-gpa-calculator/releases))
 
 ## Option 1: Use online or install from your browser (easiest)
 
@@ -22,23 +22,23 @@ After your first visit, the calculator works even without internet, including sc
 
 Use this option if you want a permanent Desktop shortcut and faster screenshot scanning powered by Windows' built-in OCR. You do not need Node.js or any programming software.
 
-1. Download the app package: click [DLSU-GPA-Calculator-v2.2.0.zip](https://github.com/Jiasten05/dlsu-gpa-calculator/releases/download/v2.2.0/DLSU-GPA-Calculator-v2.2.0.zip).
+1. Download the app package: click [Kwatro-v2.3.0.zip](https://github.com/Jiasten05/dlsu-gpa-calculator/releases/download/v2.3.0/Kwatro-v2.3.0.zip).
 2. Unzip the folder:
    - Open your `Downloads` folder.
-   - Right-click `DLSU-GPA-Calculator-v2.2.0.zip` and click `Extract All...`.
+   - Right-click `Kwatro-v2.3.0.zip` and click `Extract All...`.
    - Click `Extract`. Windows will create a normal folder next to the ZIP file.
    - Important: always open the extracted folder, not the `.zip` file itself. You can move the extracted folder anywhere you like (for example, `Documents`).
-3. Open the extracted folder (`DLSU-GPA-Calculator-v2.2.0`) and double-click `Open Calculator.cmd`.
+3. Open the extracted folder (`Kwatro-v2.3.0`) and double-click `Open Calculator.cmd`.
 4. If Windows shows a blue "Windows protected your PC" pop-up on the first run:
    - Click `More info`.
    - Click `Run anyway`.
    - Windows shows this warning for scripts downloaded from the internet that do not carry a paid software certificate.
-5. Wait two or three seconds. Your web browser will open the calculator automatically, and a `DLSU GPA Calculator` shortcut will be placed on your Desktop.
-6. Leave the small black window open while you scan screenshots. When you finish, close both the browser tab and that window. Next time, double-click the `DLSU GPA Calculator` shortcut on your Desktop.
+5. Wait two or three seconds. Your web browser will open Kwatro automatically, and a `Kwatro` shortcut will be placed on your Desktop.
+6. Leave the small black window open while you scan screenshots. When you finish, close both the browser tab and that window. Next time, double-click the `Kwatro` shortcut on your Desktop.
 
 ## Option 3: Install locally on a Mac (step-by-step)
 
-1. Download [DLSU-GPA-Calculator-v2.2.0.zip](https://github.com/Jiasten05/dlsu-gpa-calculator/releases/download/v2.2.0/DLSU-GPA-Calculator-v2.2.0.zip).
+1. Download [Kwatro-v2.3.0.zip](https://github.com/Jiasten05/dlsu-gpa-calculator/releases/download/v2.3.0/Kwatro-v2.3.0.zip).
 2. Open your `Downloads` folder and double-click the ZIP file to unzip it.
 3. Open the unzipped folder, right-click (or Control-click) `Launch Calculator.command`, and click `Open`.
 4. If macOS asks whether you are sure you want to open it, click `Open` again. Your browser will open the calculator automatically.
@@ -55,7 +55,7 @@ How do I scan my ArchersHub grades?
 Click `Scan Grades` in the top bar. Drop a screenshot of your ArchersHub grades table, press `Ctrl+V` to paste a screenshot directly, or switch to the `Paste Text` tab. Check the detected rows (the banner automatically cross-checks your SGPA if it appears in the screenshot) and click `Replace` or `Append`.
 
 How do I uninstall the local version?
-Delete the extracted `DLSU-GPA-Calculator-v2.2.0` folder and delete the `DLSU GPA Calculator` shortcut on your Desktop.
+Delete the extracted `Kwatro-v2.3.0` folder and delete the `Kwatro` shortcut on your Desktop.
 
 ## What it does
 

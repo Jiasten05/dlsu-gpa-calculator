@@ -164,7 +164,7 @@ function startListening(port) {
 
   server.listen(port, HOST, () => {
     const url = `http://${HOST}:${port}/`;
-    console.log(`DLSU Term GPA Calculator (100% offline + Windows Native OCR) running at ${url}`);
+    console.log(`Kwatro — DLSU Term GPA Calculator (100% offline + Windows Native OCR) running at ${url}`);
     console.log('Keep this window open while scanning screenshots, or press Ctrl+C to stop.');
     if (SHOULD_OPEN) {
       openBrowser(url);

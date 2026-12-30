@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dlsu-gpa-calculator-v2.2.0';
+const CACHE_NAME = 'kwatro-dlsu-gpa-v2.3.0';
 const CORE_ASSETS = [
   './',
   './index.html',

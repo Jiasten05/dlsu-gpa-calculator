@@ -1,4 +1,4 @@
-param(
+﻿param(
   [int]$Port = 4173,
   [switch]$Open
 )
@@ -223,7 +223,7 @@ if (-not $listener) {
 }
 
 $url = "http://127.0.0.1:$boundPort/"
-Write-Host "DLSU Term GPA Calculator (100% offline + Windows Native OCR) running at $url"
+Write-Host "Kwatro — DLSU Term GPA Calculator (100% offline + Windows Native OCR) running at $url"
 Write-Host "Keep this window open while using the calculator, or press Ctrl+C to stop."
 
 if ($Open) {

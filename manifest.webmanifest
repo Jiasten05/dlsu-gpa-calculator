@@ -1,6 +1,6 @@
 {
-  "name": "DLSU Term GPA Calculator",
-  "short_name": "DLSU GPA",
+  "name": "Kwatro — DLSU Term GPA Calculator",
+  "short_name": "Kwatro",
   "description": "Single-term DLSU undergraduate GPA calculator, Dean's List checker, offline ArchersHub OCR import, and thermal receipt export.",
   "start_url": "./",
   "scope": "./",
