@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000" id="theme-color-meta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DLSU GPA">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <title>DLSU Term GPA Calculator</title>
   <style>
     /* =========================================================================
@@ -1864,7 +1870,7 @@
           <div>
             <div class="brand-title-row">
               <h1>DLSU Term GPA Calculator</h1>
-              <a class="version-badge" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer" aria-label="Version 2.0.0 release notes">v2.0.0</a>
+              <a class="version-badge" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" aria-label="Version 2.1.0 release notes">v2.1.0</a>
             </div>
             <p>Check your Term GPA and Dean's List eligibility.</p>
           </div>
@@ -1889,6 +1895,14 @@
               <span>Light</span>
             </button>
           </div>
+          <button type="button" id="install-app-btn" class="btn btn-secondary" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Install App</span>
+          </button>
           <button type="button" id="scan-grades-btn" class="btn btn-primary-soft">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
@@ -2285,7 +2299,7 @@
     (() => {
       'use strict';
 
-      const APP_VERSION = '2.0.0';
+      const APP_VERSION = '2.1.0';
       const STORAGE_KEY = 'dlsu-gpa-calculator:v1';
       const MIN_DL_UNITS = 12;
       const FIRST_HONORS_MIN = 3.4;
@@ -4819,6 +4833,49 @@
       initTheme();
       renderRows();
       renderSummary();
+
+      // Progressive Web App install prompt and offline service worker
+      const installAppBtn = document.getElementById('install-app-btn');
+      const themeColorMeta = document.getElementById('theme-color-meta');
+      let deferredInstallPrompt = null;
+
+      function syncThemeColorMeta() {
+        if (!themeColorMeta) return;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        themeColorMeta.setAttribute('content', isLight ? '#f2f2f7' : '#000000');
+      }
+      syncThemeColorMeta();
+      themeButtons.forEach((btn) => btn.addEventListener('click', syncThemeColorMeta));
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (installAppBtn) installAppBtn.hidden = false;
+      });
+
+      if (installAppBtn) {
+        installAppBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            await deferredInstallPrompt.userChoice;
+          } catch {}
+          deferredInstallPrompt = null;
+          installAppBtn.hidden = true;
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installAppBtn) installAppBtn.hidden = true;
+        announce('DLSU Term GPA Calculator installed for offline use.');
+      });
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
     })();
   </script>
 </body>

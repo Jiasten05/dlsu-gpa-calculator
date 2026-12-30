@@ -2,6 +2,13 @@
 
 Version history for the DLSU Term GPA Calculator.
 
+## v2.1.0 (2026-12-30)
+
+- Added Progressive Web App (PWA) support (`manifest.webmanifest`, `sw.js`, SVG/PNG app icons, and an Install App button when supported) so the GitHub Pages site installs as an offline desktop or mobile app in one click, caching the offline Tesseract OCR bundle.
+- Added a zero-dependency Windows PowerShell local server (`local-server.ps1`) with in-process Windows Native OCR (`POST /api/ocr`) so local Windows users no longer need Node.js installed.
+- Upgraded `Open Calculator.cmd` to auto-create a Desktop shortcut on first launch and automatically choose between Node.js (`server.mjs`) and built-in PowerShell (`local-server.ps1`).
+- Added `Launch Calculator.command` for macOS and Linux local launching and published a single downloadable `DLSU-GPA-Calculator-v2.1.0.zip` package on GitHub Releases.
+
 ## v2.0.0 (2026-12-30)
 
 - Redesigned the interface around an Apple HIG two-layer Liquid Glass layout in DLSU green and black, with Dark mode by default and a Light/Dark segmented toggle.
