@@ -263,13 +263,6 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
-    .brand-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
     .brand h1 {
       margin: 0;
       font-size: 1.1875rem;
@@ -279,27 +272,31 @@
       color: var(--label-primary);
     }
 
-    .version-badge {
-      display: inline-flex;
+    .app-footer {
+      max-width: 1240px;
+      width: 100%;
+      margin: auto auto 0;
+      padding: 4px 6px 0;
+      display: flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: var(--fill-tertiary);
-      border: 0.5px solid var(--separator-strong);
-      color: var(--label-secondary);
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      line-height: 1.4;
-      letter-spacing: 0.01em;
-      text-decoration: none;
-      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      justify-content: flex-start;
     }
 
-    .version-badge:hover {
-      background: var(--accent-tint);
-      border-color: var(--accent-border);
-      color: var(--accent);
+    .app-version-indicator {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      color: var(--label-tertiary);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .app-version-indicator:hover {
+      color: var(--label-primary);
     }
 
     .brand p {
@@ -1823,7 +1820,7 @@
         background: #ffffff !important;
         box-shadow: none !important;
       }
-      .topbar-actions, .ledger-footer button, .row-remove-wrap, .notice-bar, .keyboard-hint, .btn-calc-toggle {
+      .topbar-actions, .ledger-footer button, .row-remove-wrap, .notice-bar, .keyboard-hint, .btn-calc-toggle, .app-footer {
         display: none !important;
       }
       .workspace {
@@ -1868,10 +1865,7 @@
             </svg>
           </div>
           <div>
-            <div class="brand-title-row">
-              <h1>DLSU Term GPA Calculator</h1>
-              <a class="version-badge" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" aria-label="Version 2.2.0 release notes">v2.2.0</a>
-            </div>
+            <h1>DLSU Term GPA Calculator</h1>
             <p>Check your Term GPA and Dean's List eligibility.</p>
           </div>
         </div>
@@ -2092,6 +2086,10 @@
         </div>
       </aside>
     </main>
+
+    <footer class="app-footer">
+      <a id="app-version-indicator" class="app-version-indicator" href="https://github.com/Jiasten05/dlsu-gpa-calculator/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" aria-label="DLSU Term GPA Calculator version 2.2.0">v2.2.0</a>
+    </footer>
 
     <div id="live-announcer" class="sr-only" aria-live="polite"></div>
   </div>
@@ -3181,6 +3179,7 @@
       }
 
       globalThis.DlsuGpaEngine = {
+        APP_VERSION,
         STORAGE_KEY,
         GRADE_OPTIONS,
         NUMERIC_GRADES,
@@ -5115,6 +5114,21 @@
       initTheme();
       renderRows();
       renderSummary();
+
+      const versionIndicatorEl = document.getElementById('app-version-indicator');
+      function updateVersionIndicator() {
+        if (!versionIndicatorEl) return;
+        const host = window.location.hostname;
+        const isLocal = window.location.protocol === 'file:' || host === '127.0.0.1' || host === 'localhost';
+        const modeLabel = isLocal
+          ? 'Offline'
+          : (navigator.onLine === false ? 'Offline' : 'Live');
+        versionIndicatorEl.textContent = `v${engine.APP_VERSION} · ${modeLabel}`;
+        versionIndicatorEl.setAttribute('aria-label', `DLSU Term GPA Calculator version ${engine.APP_VERSION} (${modeLabel})`);
+      }
+      updateVersionIndicator();
+      window.addEventListener('online', updateVersionIndicator);
+      window.addEventListener('offline', updateVersionIndicator);
 
       // Progressive Web App install prompt and offline service worker
       const installAppBtn = document.getElementById('install-app-btn');
