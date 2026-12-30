@@ -388,3 +388,170 @@ test('getGaugePercent maps 0.0-4.0 GPA to 0-100 and clamps out-of-range or null 
   assert.equal(engine.getGaugePercent(4.5), 100);
 });
 
+test('parseArchersHubText parses ArchersHub ERP and My.LaSalle grade table rows accurately', () => {
+  const engine = loadEngine();
+  const sample = `
+    Archer's Hub - View Grades
+    Term 1, AY 2026-2027
+    Course Code   Course Description                Section  Units  Grade  Remarks
+    1  CCPROG1    Computer Programming 1            S12      3.00   4.0    PASSED
+    2  CSMATH1    Differential Calculus             S11      3.0    3.5    PASSED
+    3  LBYEC72    Computer Fundamentals Lab         EA1      1.0    3.0    PASSED
+    4  GEETHIC    Ethics                            Y04      3      2.5    PASSED
+    5  NSTP101    National Service Training 1       N02      (3.0)  P      PASSED
+    6  LASARE1    Lasallian Recollection 1          L01      0.0    F      FAILED
+    7  GEWORLD    The Contemporary World            G03      3.0    W      WITHDRAWN
+    Term GPA: 3.400   Total Units: 10.0
+  `;
+
+  const parsed = engine.parseArchersHubText(sample);
+  assert.equal(parsed.length, 7);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parsed.map(({ subject, units, grade }) => ({ subject, units, grade })))),
+    [
+      { subject: 'CCPROG1', units: '3', grade: '4.0' },
+      { subject: 'CSMATH1', units: '3', grade: '3.5' },
+      { subject: 'LBYEC72', units: '1', grade: '3.0' },
+      { subject: 'GEETHIC', units: '3', grade: '2.5' },
+      { subject: 'NSTP101', units: '0', grade: 'P' },
+      { subject: 'LASARE1', units: '0', grade: 'F' },
+      { subject: 'GEWORLD', units: '3', grade: 'W' },
+    ]
+  );
+});
+
+test('parseArchersHubText handles OCR quirks (comma decimals, O-for-0, wrapped lines) and ignores headers/totals', () => {
+  const engine = loadEngine();
+  const noisyOcr = `
+    DE LA SALLE UNIVERSITY
+    COURSE CODE | UNITS | GRADE
+    CCPROG2
+    Introduction to C Programming
+    S14   3,0   3.O
+    STT101A   Elementary Statistics   3.00   3,50
+    PE1CRDO   Physical Fitness   2.0   4.O
+    MTH101A   Foundation Math   5   2.00
+    Term GPA 3.250
+    Total Academic Units 13.0
+  `;
+
+  const parsed = engine.parseArchersHubText(noisyOcr);
+  assert.equal(parsed.length, 4);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parsed.map(({ subject, units, grade }) => ({ subject, units, grade })))),
+    [
+      { subject: 'CCPROG2', units: '3', grade: '3.0' },
+      { subject: 'STT101A', units: '3', grade: '3.5' },
+      { subject: 'PE1CRDO', units: '2', grade: '4.0' },
+      { subject: 'MTH101A', units: '5', grade: '2.0' },
+    ]
+  );
+});
+
+test('parseArchersHubText deduplicates identical codes and returns empty array for blank or non-grade text', () => {
+  const engine = loadEngine();
+  assert.deepEqual(JSON.parse(JSON.stringify(engine.parseArchersHubText(''))), []);
+  assert.deepEqual(JSON.parse(JSON.stringify(engine.parseArchersHubText('Hello world\nNo courses here'))), []);
+
+  const dup = engine.parseArchersHubText(`
+    CCPROG1   S11   3.0   4.0
+    CCPROG1   S11   3.0   4.0
+    GEMATMW   S12   3.0   3.5
+  `);
+  assert.equal(dup.length, 2);
+  assert.equal(dup[0].subject, 'CCPROG1');
+  assert.equal(dup[1].subject, 'GEMATMW');
+});
+
+test('parseArchersHubText handles real ArchersHub CODE-TITLE format, pill-bordered grades, and exact SGPA 3.029', () => {
+  const engine = loadEngine();
+  const realArchersHub = `
+    *Academic Session
+    AY 2026-2027 Term 1 - Trimester 7
+    Registered Credits : 17   Earn Credits : 17   CGPA : 2.320   SGPA : 3.029
+    Course                                         Credits   Overall Grade
+    CCINFOM-INFORMATION MANAGEMENT                 3.00      (4.00)
+    ISENTAR-ENTERPRISE ARCHITECTURE                3.00      C3.00)
+    [SOPRES-INTRODUCTION TO OPERATIONS RESEARCH    3.00      2.50)
+    [SSYSAD-SYSTEMS ADMINISTRATION                 3.00      (2.00
+    PE2FTEX-FUNCTIONAL EXERCISE                    2.00      4.00
+    SOLLDTI-DIGITAL TRANSFORMATION FOR EXECUTIVE   3.00      3.00
+  `;
+
+  const parsed = engine.parseArchersHubText(realArchersHub);
+  assert.equal(parsed.length, 6);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parsed.map(({ subject, units, grade }) => ({ subject, units, grade })))),
+    [
+      { subject: 'CCINFOM', units: '3', grade: '4.0' },
+      { subject: 'ISENTAR', units: '3', grade: '3.0' },
+      { subject: 'ISOPRES', units: '3', grade: '2.5' },
+      { subject: 'ISSYSAD', units: '3', grade: '2.0' },
+      { subject: 'PE2FTEX', units: '2', grade: '4.0' },
+      { subject: 'SOLLDT1', units: '3', grade: '3.0' },
+    ]
+  );
+
+  // Verify the parsed rows reproduce the screenshot's exact SGPA (3.029) & Second Honors
+  const calc = engine.calculateTermGpa(parsed.map((r, i) => ({ id: String(i), ...r })));
+  assert.equal(calc.academicUnits, 17);
+  assert.equal(calc.gpaFormatted, '3.029');
+  assert.equal(calc.deansList.tier, 'second');
+
+  // Verify term label and SGPA/credits cross-check extraction
+  assert.equal(engine.extractTermLabelFromText(realArchersHub), 'AY 2026-2027 Term 1 - Trimester 7');
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(engine.extractExpectedSummaryFromText(realArchersHub))),
+    { sgpa: '3.029', credits: 17 }
+  );
+});
+
+test('parseArchersHubText pairs column-split OCR output and reconstructOcrRowsFromWords aligns wide tables by Y-coordinate', () => {
+  const engine = loadEngine();
+
+  // Case 1: Wide table reconstructed from word bounding boxes
+  const words = [
+    { text: 'CCINFOM-INFORMATION', bbox: { x0: 20, y0: 200, x1: 220, y1: 218 } },
+    { text: 'MANAGEMENT', bbox: { x0: 226, y0: 200, x1: 340, y1: 218 } },
+    { text: '3.00', bbox: { x0: 920, y0: 201, x1: 960, y1: 217 } },
+    { text: '(4.00)', bbox: { x0: 1120, y0: 199, x1: 1170, y1: 219 } },
+    { text: 'PE2FTEX-FUNCTIONAL', bbox: { x0: 20, y0: 260, x1: 210, y1: 278 } },
+    { text: 'EXERCISE', bbox: { x0: 216, y0: 260, x1: 295, y1: 278 } },
+    { text: '2.00', bbox: { x0: 920, y0: 262, x1: 960, y1: 277 } },
+    { text: '4.00', bbox: { x0: 1122, y0: 260, x1: 1168, y1: 278 } },
+  ];
+  const reconstructed = engine.reconstructOcrRowsFromWords(words);
+  const fromWords = engine.parseArchersHubText(reconstructed);
+  assert.equal(fromWords.length, 2);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(fromWords.map(({ subject, units, grade }) => ({ subject, units, grade })))),
+    [
+      { subject: 'CCINFOM', units: '3', grade: '4.0' },
+      { subject: 'PE2FTEX', units: '2', grade: '4.0' },
+    ]
+  );
+
+  // Case 2: Column-split raw text fallback (courses block then credits/grades block)
+  const columnSplit = `
+    Course
+    CCINFOM-INFORMATION MANAGEMENT
+    ISENTAR-ENTERPRISE ARCHITECTURE
+    PE2FTEX-FUNCTIONAL EXERCISE
+
+    Credits   Overall Grade
+    3.00      4.00
+    3.00      3.00
+    2.00      4.00
+  `;
+  const fromSplit = engine.parseArchersHubText(columnSplit);
+  assert.equal(fromSplit.length, 3);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(fromSplit.map(({ subject, units, grade }) => ({ subject, units, grade })))),
+    [
+      { subject: 'CCINFOM', units: '3', grade: '4.0' },
+      { subject: 'ISENTAR', units: '3', grade: '3.0' },
+      { subject: 'PE2FTEX', units: '2', grade: '4.0' },
+    ]
+  );
+});
+

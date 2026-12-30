@@ -1,43 +1,160 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>DLSU Term GPA Calculator</title>
   <style>
-    :root {
+    /* =========================================================================
+       Apple HIG Two-Layer Liquid Glass System — DLSU Green & Black (Default Dark)
+       Functional Layer: Translucent Liquid Glass (topbar, dock, segmented pills, modal chrome)
+       Content Layer:    Opaque Elevated Grouped Surfaces (ledger card, summary rail, inputs)
+       ========================================================================= */
+    :root,
+    html[data-theme="dark"] {
       color-scheme: dark;
-      --bg-desk: #0E1A14;
-      --bg-rail: #14241C;
-      --bg-input: #0B1510;
-      --bg-hover: #192D23;
-      --border-seam: #233B2E;
-      --border-control: #2B4738;
-      --border-hover: #3D634F;
-      --ink-primary: #F1F4EE;
-      --ink-secondary: #A5B9AD;
-      --ink-placeholder: #7F988A;
-      --brass: #D9A441;
-      --brass-fill: #C89432;
-      --brass-hover: #DDA844;
-      --brass-on: #0B1510;
-      --brass-soft: rgba(217, 164, 65, 0.14);
-      --brass-border: #63491E;
-      --pass-ink: #5CD693;
-      --pass-bg: #122E20;
-      --pass-border: #255D40;
-      --warn-ink: #F0B95B;
-      --warn-bg: #2A2010;
-      --warn-border: #63491E;
-      --fail-ink: #F48A82;
-      --fail-bg: #2C1616;
-      --fail-border: #69302E;
-      --pending-ink: #A5B9AD;
-      --pending-bg: #1A2D23;
-      --pending-border: #2F4B3C;
-      --radius-control: 6px;
-      --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: "Consolas", "Cascadia Mono", "SFMono-Regular", ui-monospace, monospace;
+
+      /* Apple System Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+        "Segoe UI Variable", "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
+
+      /* Content Layer Surfaces — Pure OLED Black + Apple Dark Elevated Hierarchy */
+      --bg-canvas: #000000;
+      --bg-card: #1c1c1e;
+      --bg-card-subtle: #141416;
+      --bg-elevated: #2c2c2e;
+      --bg-control: #161817;
+      --bg-control-hover: #242926;
+
+      /* Labels & Separators */
+      --label-primary: #ffffff;
+      --label-secondary: rgba(235, 235, 245, 0.72);
+      --label-tertiary: rgba(235, 235, 245, 0.60);
+      --separator: rgba(255, 255, 255, 0.11);
+      --separator-strong: rgba(255, 255, 255, 0.18);
+
+      /* Fills */
+      --fill-primary: rgba(120, 120, 128, 0.36);
+      --fill-secondary: rgba(120, 120, 128, 0.28);
+      --fill-tertiary: rgba(118, 118, 128, 0.20);
+
+      /* DLSU Green & Apple Dark Semantic Accents */
+      --accent: #30d158;
+      --accent-strong: #24b84a;
+      --accent-deep: #008244;
+      --accent-on: #04150a;
+      --accent-tint: rgba(48, 209, 88, 0.16);
+      --accent-border: rgba(48, 209, 88, 0.36);
+      --focus-ring: rgba(48, 209, 88, 0.46);
+
+      /* Status Semantics */
+      --pass-ink: #30d158;
+      --pass-bg: rgba(48, 209, 88, 0.16);
+      --pass-border: rgba(48, 209, 88, 0.34);
+      --warn-ink: #ff9f0a;
+      --warn-bg: rgba(255, 159, 10, 0.16);
+      --warn-border: rgba(255, 159, 10, 0.34);
+      --fail-ink: #ff453a;
+      --fail-bg: rgba(255, 69, 58, 0.16);
+      --fail-border: rgba(255, 69, 58, 0.36);
+      --pending-ink: rgba(235, 235, 245, 0.68);
+      --pending-bg: rgba(120, 120, 128, 0.22);
+      --pending-border: rgba(255, 255, 255, 0.12);
+
+      /* Liquid Glass — Functional Layer ONLY */
+      --glass-bg: linear-gradient(
+        180deg,
+        rgba(32, 42, 36, 0.72) 0%,
+        rgba(18, 22, 20, 0.64) 100%
+      );
+      --glass-solid-fallback: #1c1c1e;
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+      --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.36);
+      --glass-blur: blur(28px) saturate(190%);
+      --glass-btn-bg: rgba(255, 255, 255, 0.08);
+      --glass-btn-hover: rgba(255, 255, 255, 0.14);
+      --glass-btn-border: rgba(255, 255, 255, 0.14);
+
+      /* Subtle Ambient Emerald Backdrop Light (for visible Liquid Glass refraction) */
+      --ambient-bg:
+        radial-gradient(640px 360px at 14% -6%, rgba(0, 168, 89, 0.26), transparent 68%),
+        radial-gradient(520px 320px at 86% 2%, rgba(48, 209, 88, 0.16), transparent 70%),
+        radial-gradient(760px 440px at 50% 108%, rgba(0, 105, 55, 0.14), transparent 72%);
+
+      /* Concentric Radii (R_outer = R_inner + padding) */
+      --radius-pill: 999px;
+      --radius-sheet: 24px;
+      --radius-card: 20px;
+      --radius-control: 12px;
+      --radius-inner: 10px;
+
+      /* Apple Spring Motion */
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+
+      --bg-canvas: #f2f2f7;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #f7f8fa;
+      --bg-elevated: #ffffff;
+      --bg-control: #f2f2f7;
+      --bg-control-hover: #e5e5ea;
+
+      --label-primary: #000000;
+      --label-secondary: rgba(60, 60, 67, 0.76);
+      --label-tertiary: rgba(60, 60, 67, 0.64);
+      --separator: rgba(60, 60, 67, 0.15);
+      --separator-strong: rgba(60, 60, 67, 0.24);
+
+      --fill-primary: rgba(120, 120, 128, 0.20);
+      --fill-secondary: rgba(120, 120, 128, 0.15);
+      --fill-tertiary: rgba(118, 118, 128, 0.11);
+
+      /* High-Contrast DLSU Green for Light Mode (>= 4.5:1) */
+      --accent: #00703c;
+      --accent-strong: #005c31;
+      --accent-deep: #004c28;
+      --accent-on: #ffffff;
+      --accent-tint: rgba(0, 112, 60, 0.11);
+      --accent-border: rgba(0, 112, 60, 0.26);
+      --focus-ring: rgba(0, 112, 60, 0.36);
+
+      --pass-ink: #1b7a3d;
+      --pass-bg: rgba(36, 138, 61, 0.12);
+      --pass-border: rgba(36, 138, 61, 0.26);
+      --warn-ink: #b85000;
+      --warn-bg: rgba(201, 52, 0, 0.11);
+      --warn-border: rgba(201, 52, 0, 0.24);
+      --fail-ink: #d70015;
+      --fail-bg: rgba(215, 0, 21, 0.10);
+      --fail-border: rgba(215, 0, 21, 0.25);
+      --pending-ink: rgba(60, 60, 67, 0.72);
+      --pending-bg: rgba(120, 120, 128, 0.12);
+      --pending-border: rgba(60, 60, 67, 0.16);
+
+      --glass-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.76) 0%,
+        rgba(246, 250, 247, 0.66) 100%
+      );
+      --glass-solid-fallback: #ffffff;
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.05);
+      --glass-blur: blur(26px) saturate(185%);
+      --glass-btn-bg: rgba(118, 118, 128, 0.10);
+      --glass-btn-hover: rgba(118, 118, 128, 0.17);
+      --glass-btn-border: rgba(60, 60, 67, 0.10);
+
+      --ambient-bg:
+        radial-gradient(640px 360px at 14% -6%, rgba(0, 168, 89, 0.16), transparent 68%),
+        radial-gradient(520px 320px at 86% 2%, rgba(52, 199, 89, 0.12), transparent 70%);
     }
 
     *, *::before, *::after {
@@ -45,8 +162,8 @@
     }
 
     ::selection {
-      background: rgba(217, 164, 65, 0.28);
-      color: var(--ink-primary);
+      background: var(--accent-tint);
+      color: var(--label-primary);
     }
 
     html {
@@ -57,14 +174,17 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg-desk);
-      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      background-image: var(--ambient-bg);
+      background-attachment: fixed;
+      color: var(--label-primary);
       font-family: var(--font-sans);
       font-size: 0.9375rem;
-      line-height: 1.5;
-      caret-color: var(--brass);
-      accent-color: var(--brass);
-      scrollbar-color: var(--border-hover) var(--bg-desk);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      caret-color: var(--accent);
+      accent-color: var(--accent);
+      transition: background-color 240ms var(--ease-spring), color 200ms var(--ease-spring);
     }
 
     button, input, select {
@@ -73,71 +193,87 @@
     }
 
     select option {
-      background-color: var(--bg-rail);
-      color: var(--ink-primary);
+      background-color: var(--bg-card);
+      color: var(--label-primary);
     }
 
     :focus-visible {
-      outline: 2px solid var(--brass);
+      outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
 
-    /* Full-Bleed Architectural Shell (Zero SaaS Cards) */
+    /* App Shell */
     .app-shell {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      padding: max(14px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+      gap: 18px;
     }
 
-    /* Top Utility Bar */
+    /* =========================================================================
+       Functional Layer: Floating Liquid Glass Navigation Bar
+       ========================================================================= */
     .topbar {
-      background-color: var(--bg-rail);
-      border-bottom: 1px solid var(--border-seam);
-      padding: 16px 28px;
+      position: sticky;
+      top: max(12px, env(safe-area-inset-top));
+      z-index: 40;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 14px 10px 16px;
+      border-radius: 26px;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      transition: background 220ms var(--ease-spring), border-color 220ms var(--ease-spring), box-shadow 220ms var(--ease-spring);
     }
 
     .topbar-inner {
-      max-width: 1320px;
-      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       min-width: 0;
     }
 
     .brand-mark {
       flex-shrink: 0;
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      background-color: var(--pass-bg);
-      border: 1px solid var(--pass-border);
-      color: var(--brass);
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(155deg, #30d158 0%, #00703c 100%);
+      color: #ffffff;
       display: grid;
       place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.375rem;
+      font-size: 1.1875rem;
       font-weight: 700;
       line-height: 1.2;
-      letter-spacing: -0.02em;
-      color: var(--ink-primary);
+      letter-spacing: -0.024em;
+      color: var(--label-primary);
     }
 
     .brand p {
-      margin: 3px 0 0;
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
-      max-width: 62ch;
+      margin: 2px 0 0;
+      font-size: 0.8125rem;
+      color: var(--label-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 54ch;
     }
 
     .topbar-actions {
@@ -145,64 +281,116 @@
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
+    /* Segmented Dark/Light Control (Concentric HIG Pill) */
+    .theme-segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--fill-tertiary);
+      border: 0.5px solid var(--glass-btn-border);
+      gap: 2px;
+    }
+
+    .theme-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--label-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease-spring), color 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring), transform 140ms var(--ease-spring);
+    }
+
+    .theme-seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    .theme-seg-btn[aria-pressed="true"] {
+      background: var(--bg-card);
+      color: var(--label-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    html[data-theme="light"] .theme-seg-btn[aria-pressed="true"] {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Apple HIG Button Hierarchy */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
       min-height: 38px;
-      padding: 0 14px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--border-control);
-      background-color: var(--bg-input);
-      color: var(--ink-primary);
+      padding: 0 15px;
+      border-radius: var(--radius-pill);
+      border: 0.5px solid var(--glass-btn-border);
+      background-color: var(--glass-btn-bg);
+      color: var(--label-primary);
       font-size: 0.875rem;
       font-weight: 600;
+      letter-spacing: -0.01em;
       cursor: pointer;
-      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      transition: background-color 160ms var(--ease-spring), border-color 160ms var(--ease-spring), color 160ms var(--ease-spring), transform 140ms var(--ease-spring), box-shadow 160ms var(--ease-spring);
       white-space: nowrap;
     }
 
     .btn:hover {
-      background-color: var(--bg-hover);
-      border-color: var(--border-hover);
+      background-color: var(--glass-btn-hover);
+      border-color: var(--separator-strong);
     }
 
     .btn:active {
-      background-color: #1D3529;
+      transform: scale(0.97);
     }
 
+    /* Prominent Primary Action (Single per scope) */
     .btn-primary {
-      background-color: var(--brass-fill);
-      border-color: var(--brass-fill);
-      color: var(--brass-on);
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+      border-color: transparent;
+      color: var(--accent-on);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .btn-primary:hover {
-      background-color: var(--brass-hover);
-      border-color: var(--brass-hover);
+      filter: brightness(1.06);
+      border-color: transparent;
     }
 
+    /* Tinted Action */
     .btn-primary-soft {
-      background-color: var(--pass-bg);
-      border-color: var(--pass-border);
-      color: var(--pass-ink);
+      background-color: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
     .btn-primary-soft:hover {
-      background-color: #173B29;
-      border-color: #327A54;
+      background-color: rgba(48, 209, 88, 0.24);
+      border-color: var(--accent);
+    }
+
+    html[data-theme="light"] .btn-primary-soft:hover {
+      background-color: rgba(0, 112, 60, 0.18);
     }
 
     .btn-icon-only {
-      width: 36px;
-      min-height: 36px;
+      width: 38px;
+      min-height: 38px;
       padding: 0;
       border-color: transparent;
       background-color: transparent;
-      color: var(--ink-secondary);
+      color: var(--label-tertiary);
     }
 
     .btn-icon-only:hover {
@@ -211,16 +399,23 @@
       border-color: var(--fail-border);
     }
 
-    /* Inline status / undo strip */
+    /* Floating Liquid Glass Notice / Undo Pill */
     .notice-bar {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 28px;
-      border-bottom: 1px solid var(--brass-border);
-      background-color: var(--brass-soft);
-      color: var(--ink-primary);
+      padding: 10px 14px 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      color: var(--label-primary);
       font-size: 0.875rem;
     }
 
@@ -231,72 +426,110 @@
     .notice-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .btn-undo {
       min-height: 30px;
-      padding: 0 11px;
+      padding: 0 12px;
       font-size: 0.8125rem;
-      border-color: var(--brass-border);
-      background-color: var(--bg-rail);
-      color: var(--warn-ink);
+      border-color: var(--accent-border);
+      background-color: var(--accent-tint);
+      color: var(--accent);
     }
 
-    /* Full-Height Split Architectural Workspace */
+    /* =========================================================================
+       Content Layer: Two-Column Grouped Inset Workspace (Opaque Elevated Surfaces)
+       ========================================================================= */
     .workspace {
       flex: 1 0 auto;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 396px;
-      align-items: stretch;
-      max-width: 1320px;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      align-items: start;
+      gap: 18px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
-      border-left: 1px solid var(--border-seam);
-      border-right: 1px solid var(--border-seam);
     }
 
-    /* Left Desk Ledger Pane */
+    /* Left Subjects Card (Opaque Content Surface) */
     .ledger-pane {
-      background-color: var(--bg-desk);
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-card);
       display: flex;
       flex-direction: column;
       min-width: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    html[data-theme="light"] .ledger-pane {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
     }
 
     .ledger-header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 22px 28px 14px;
-      border-bottom: 1px solid var(--border-seam);
+      padding: 18px 22px 14px;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .section-heading-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Apple Settings / Health / App Store Squircle Icon Tile */
+    .icon-tile {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background-color: var(--accent-tint);
+      border: 0.5px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .icon-tile--neutral {
+      background-color: var(--fill-tertiary);
+      border-color: var(--separator);
+      color: var(--label-primary);
     }
 
     .ledger-header h2 {
       margin: 0;
-      font-size: 1.0625rem;
+      font-size: 1.125rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--ink-primary);
+      letter-spacing: -0.018em;
+      color: var(--label-primary);
     }
 
     .keyboard-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.8125rem;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .ledger-columns {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 74px 176px 60px 36px;
+      grid-template-columns: minmax(0, 1fr) 76px 184px 62px 38px;
       gap: 10px;
-      padding: 10px 28px;
-      border-bottom: 1px solid var(--border-seam);
-      background-color: rgba(20, 36, 28, 0.55);
-      font-size: 0.8125rem;
+      padding: 10px 22px;
+      border-bottom: 0.5px solid var(--separator);
+      background-color: var(--bg-card-subtle);
+      font-size: 0.75rem;
       font-weight: 600;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .col-pts-head {
@@ -304,16 +537,16 @@
     }
 
     .rows-list {
-      padding: 6px 28px;
+      padding: 4px 22px;
     }
 
     .course-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 74px 176px 60px 36px;
+      grid-template-columns: minmax(0, 1fr) 76px 184px 62px 38px;
       gap: 10px;
       align-items: start;
-      padding: 10px 0;
-      border-bottom: 1px solid #1B2F24;
+      padding: 11px 0;
+      border-bottom: 0.5px solid var(--separator);
     }
 
     .course-row:last-child {
@@ -331,33 +564,35 @@
       display: none;
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .input-control {
       width: 100%;
       min-height: 40px;
-      padding: 7px 11px;
-      border: 1px solid var(--border-control);
+      padding: 7px 12px;
+      border: 0.5px solid var(--separator-strong);
       border-radius: var(--radius-control);
-      background-color: var(--bg-input);
-      color: var(--ink-primary);
+      background-color: var(--bg-control);
+      color: var(--label-primary);
       font-size: 0.9375rem;
-      transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+      transition: border-color 150ms var(--ease-spring), background-color 150ms var(--ease-spring), box-shadow 150ms var(--ease-spring);
     }
 
     .input-control::placeholder {
-      color: var(--ink-placeholder);
+      color: var(--label-tertiary);
     }
 
     .input-control:hover {
-      border-color: var(--border-hover);
+      background-color: var(--bg-control-hover);
+      border-color: var(--separator-strong);
     }
 
     .input-control:focus {
-      outline: none;
-      border-color: var(--brass);
-      box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.2);
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+      background-color: var(--bg-control);
     }
 
     .input-units {
@@ -367,8 +602,7 @@
     }
 
     .input-units[data-excluded="true"] {
-      background-color: rgba(11, 21, 16, 0.55);
-      color: var(--ink-secondary);
+      opacity: 0.55;
       border-style: dashed;
     }
 
@@ -392,11 +626,15 @@
       font-variant-numeric: tabular-nums;
       font-size: 0.875rem;
       font-weight: 600;
-      color: var(--ink-primary);
+      color: var(--label-primary);
+    }
+
+    .col-pts[data-state="active"] {
+      color: var(--accent);
     }
 
     .col-pts[data-state="muted"] {
-      color: var(--ink-secondary);
+      color: var(--label-tertiary);
       font-weight: 400;
     }
 
@@ -407,7 +645,7 @@
     .field-note {
       font-size: 0.75rem;
       line-height: 1.3;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .field-note.is-error {
@@ -416,7 +654,7 @@
     }
 
     .row-remove-wrap {
-      padding-top: 2px;
+      padding-top: 1px;
     }
 
     .ledger-footer {
@@ -426,39 +664,86 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 16px 28px 20px;
-      border-top: 1px solid var(--border-seam);
-      background-color: rgba(20, 36, 28, 0.45);
+      padding: 14px 22px 16px;
+      border-top: 0.5px solid var(--separator);
+      background-color: var(--bg-card-subtle);
     }
 
-    .ledger-meta {
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
+    .ledger-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ledger-meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background-color: var(--fill-tertiary);
+      border: 0.5px solid var(--separator);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--label-secondary);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Right Command Rail */
+    .ledger-meta-chip svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .ledger-meta {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gpa-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .calc-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .calc-toggle-left svg {
+      color: var(--accent);
+    }
+
+    /* Right Summary Rail (Opaque Elevated Content Card) */
     .summary-rail {
-      background-color: var(--bg-rail);
-      border-left: 1px solid var(--border-seam);
-      padding: 22px 24px 28px;
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-card);
+      padding: 20px 22px 22px;
       position: sticky;
-      top: 0;
-      align-self: start;
-      min-height: 100%;
+      top: calc(max(12px, env(safe-area-inset-top)) + 78px);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    html[data-theme="light"] .summary-rail {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
     }
 
     .gpa-block {
       padding-bottom: 18px;
-      border-bottom: 1px solid var(--border-seam);
+      border-bottom: 0.5px solid var(--separator);
     }
 
     .gpa-label {
       display: block;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      margin-bottom: 4px;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: -0.014em;
+      color: var(--label-primary);
+      margin: 0;
     }
 
     .gpa-readout-row {
@@ -469,30 +754,30 @@
     }
 
     .gpa-value {
-      font-family: var(--font-mono);
-      font-size: 2.75rem;
+      font-family: var(--font-sans);
+      font-size: 2.875rem;
       font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
+      line-height: 1.04;
+      letter-spacing: -0.032em;
       font-variant-numeric: tabular-nums;
-      color: var(--ink-primary);
+      color: var(--label-primary);
     }
 
     .gpa-scale {
       font-family: var(--font-mono);
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      color: var(--label-secondary);
       font-variant-numeric: tabular-nums;
     }
 
     .gpa-submeta {
-      margin: 8px 0 0;
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
+      margin: 7px 0 0;
+      font-size: 0.8125rem;
+      color: var(--label-secondary);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Signature Move: Calibrated Dean's List Threshold Gauge */
+    /* Calibrated Dean's List Threshold Gauge */
     .threshold-gauge {
       margin-top: 16px;
     }
@@ -500,9 +785,9 @@
     .gauge-track {
       position: relative;
       height: 10px;
-      border-radius: 999px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-control);
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-control);
+      border: 0.5px solid var(--separator-strong);
       overflow: visible;
     }
 
@@ -516,19 +801,19 @@
     .gauge-zone-pass {
       left: 50%;
       width: 25%;
-      background-color: rgba(165, 185, 173, 0.14);
+      background-color: rgba(142, 142, 147, 0.14);
     }
 
     .gauge-zone-second {
       left: 75%;
       width: 10%;
-      background-color: rgba(240, 185, 91, 0.28);
+      background-color: rgba(255, 159, 10, 0.24);
     }
 
     .gauge-zone-first {
       left: 85%;
       width: 15%;
-      background-color: rgba(92, 214, 147, 0.3);
+      background-color: rgba(48, 209, 88, 0.26);
       border-radius: 0 999px 999px 0;
     }
 
@@ -538,13 +823,13 @@
       top: 0;
       bottom: 0;
       width: 0%;
-      border-radius: 999px;
-      background-color: var(--brass-fill);
-      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent);
+      transition: width 260ms var(--ease-spring), background-color 180ms ease;
     }
 
     .gauge-fill[data-tier="first"] {
-      background-color: var(--pass-ink);
+      background: linear-gradient(90deg, var(--accent-deep) 0%, var(--pass-ink) 100%);
     }
 
     .gauge-fill[data-tier="second"] {
@@ -560,7 +845,7 @@
       top: -3px;
       bottom: -3px;
       width: 1px;
-      background-color: var(--border-hover);
+      background-color: var(--separator-strong);
       pointer-events: none;
     }
 
@@ -568,13 +853,14 @@
       position: absolute;
       top: 50%;
       left: 0%;
-      width: 14px;
-      height: 14px;
-      border-radius: 999px;
-      background-color: var(--brass);
-      border: 2px solid var(--bg-input);
+      width: 16px;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background-color: #ffffff;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
       transform: translate(-50%, -50%);
-      transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+      transition: left 260ms var(--ease-spring), opacity 150ms ease;
       pointer-events: none;
     }
 
@@ -585,11 +871,11 @@
     .gauge-ticks {
       position: relative;
       height: 18px;
-      margin-top: 6px;
+      margin-top: 7px;
       font-family: var(--font-mono);
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .gauge-tick {
@@ -601,8 +887,8 @@
 
     .gauge-tick-start { left: 0%; transform: none; }
     .gauge-tick-floor { left: 50%; }
-    .gauge-tick-second { left: 75%; color: var(--warn-ink); }
-    .gauge-tick-first { left: 85%; color: var(--pass-ink); }
+    .gauge-tick-second { left: 75%; color: var(--warn-ink); font-weight: 600; }
+    .gauge-tick-first { left: 85%; color: var(--pass-ink); font-weight: 600; }
     .gauge-tick-end { left: 100%; transform: translateX(-100%); }
 
     /* See Calculation Disclosure */
@@ -611,13 +897,15 @@
       width: 100%;
       justify-content: space-between;
       min-height: 36px;
-      padding: 0 12px;
+      padding: 0 13px;
+      border-radius: var(--radius-control);
       font-size: 0.8125rem;
-      background-color: var(--bg-input);
+      background-color: var(--bg-control);
+      border-color: var(--separator);
     }
 
     .btn-calc-toggle svg {
-      transition: transform 160ms ease;
+      transition: transform 200ms var(--ease-spring);
     }
 
     .btn-calc-toggle[aria-expanded="true"] svg {
@@ -626,12 +914,12 @@
 
     .calc-panel {
       margin-top: 10px;
-      padding: 12px;
+      padding: 13px;
       border-radius: var(--radius-control);
-      border: 1px solid var(--border-control);
-      background-color: var(--bg-input);
+      border: 0.5px solid var(--separator);
+      background-color: var(--bg-card-subtle);
       font-size: 0.8125rem;
-      color: var(--ink-primary);
+      color: var(--label-primary);
     }
 
     .calc-panel[hidden] {
@@ -641,19 +929,19 @@
     .calc-formula {
       margin: 0 0 8px;
       font-weight: 600;
-      color: var(--ink-primary);
+      color: var(--label-primary);
     }
 
     .calc-empty-note {
       margin: 0;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .calc-section-title {
       margin: 0 0 6px;
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .calc-rows {
@@ -669,7 +957,7 @@
       justify-content: space-between;
       gap: 8px;
       padding: 4px 0;
-      border-bottom: 1px dashed var(--border-seam);
+      border-bottom: 0.5px dashed var(--separator);
     }
 
     .calc-row-item:last-child {
@@ -680,19 +968,19 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: var(--ink-primary);
+      color: var(--label-primary);
       font-weight: 600;
     }
 
     .calc-row-math {
       flex-shrink: 0;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .calc-totals {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid var(--border-seam);
+      border-top: 0.5px solid var(--separator);
       display: grid;
       gap: 4px;
       font-variant-numeric: tabular-nums;
@@ -702,26 +990,26 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .calc-total-line strong {
       font-family: var(--font-mono);
-      color: var(--ink-primary);
+      color: var(--label-primary);
       white-space: nowrap;
     }
 
     .calc-excluded {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid var(--border-seam);
+      border-top: 0.5px solid var(--separator);
     }
 
     .calc-excluded-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
       display: grid;
       gap: 3px;
     }
@@ -729,14 +1017,14 @@
     .calc-verdict-note {
       margin: 10px 0 0;
       padding-top: 8px;
-      border-top: 1px solid var(--border-seam);
-      color: var(--ink-secondary);
+      border-top: 0.5px solid var(--separator);
+      color: var(--label-secondary);
       line-height: 1.4;
     }
 
     /* Dean's List Block */
     .dl-block {
-      padding-top: 18px;
+      padding-top: 16px;
     }
 
     .dl-header {
@@ -749,19 +1037,21 @@
 
     .dl-header h2 {
       margin: 0;
-      font-size: 1rem;
+      font-size: 1.0625rem;
       font-weight: 700;
-      color: var(--ink-primary);
+      letter-spacing: -0.016em;
+      color: var(--label-primary);
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.8125rem;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
       font-weight: 700;
-      border: 1px solid var(--pending-border);
+      border: 0.5px solid var(--pending-border);
       background-color: var(--pending-bg);
       color: var(--pending-ink);
     }
@@ -785,16 +1075,16 @@
     }
 
     .dl-summary {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 0.875rem;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .criteria-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      border-top: 1px solid var(--border-seam);
+      border-top: 0.5px solid var(--separator);
     }
 
     .criteria-item {
@@ -802,7 +1092,7 @@
       align-items: flex-start;
       gap: 10px;
       padding: 11px 0;
-      border-bottom: 1px solid #1C3126;
+      border-bottom: 0.5px solid var(--separator);
     }
 
     .criteria-item:last-child {
@@ -812,9 +1102,9 @@
 
     .criteria-icon {
       flex-shrink: 0;
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-pill);
       display: grid;
       place-items: center;
       margin-top: 1px;
@@ -835,14 +1125,14 @@
     .criteria-title {
       font-size: 0.875rem;
       font-weight: 600;
-      color: var(--ink-primary);
+      color: var(--label-primary);
       line-height: 1.3;
     }
 
     .criteria-detail {
       margin-top: 2px;
       font-size: 0.8125rem;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
       line-height: 1.35;
       font-variant-numeric: tabular-nums;
     }
@@ -854,23 +1144,27 @@
     .rules-footnote {
       margin: 14px 0 0;
       padding-top: 12px;
-      border-top: 1px solid var(--border-seam);
+      border-top: 0.5px solid var(--separator);
       font-size: 0.75rem;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
       line-height: 1.45;
     }
 
-    /* Receipt Preview Dialog (Dark frame around untouched light thermal receipt) */
+    /* =========================================================================
+       Functional Layer: Liquid Glass Modal Sheet (Receipt Preview)
+       ========================================================================= */
     .receipt-dialog {
-      width: min(490px, calc(100vw - 24px));
-      max-height: calc(100vh - 28px);
+      width: min(496px, calc(100vw - 24px));
+      max-height: calc(100vh - 32px);
       margin: auto;
       padding: 0;
-      border: 1px solid var(--border-control);
-      border-radius: 10px;
-      background-color: var(--bg-rail);
-      color: var(--ink-primary);
-      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sheet);
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      color: var(--label-primary);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65), var(--glass-specular);
       overflow: hidden;
     }
 
@@ -880,7 +1174,9 @@
     }
 
     .receipt-dialog::backdrop {
-      background-color: rgba(6, 12, 9, 0.76);
+      background-color: rgba(0, 0, 0, 0.58);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
 
     .receipt-dialog-header {
@@ -889,19 +1185,20 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 18px;
-      border-bottom: 1px solid var(--border-seam);
+      border-bottom: 0.5px solid var(--separator);
     }
 
     .receipt-dialog-header h2 {
       margin: 0;
       font-size: 1.0625rem;
       font-weight: 700;
+      letter-spacing: -0.016em;
     }
 
     .receipt-controls {
       padding: 12px 18px;
-      border-bottom: 1px solid var(--border-seam);
-      background-color: var(--bg-desk);
+      border-bottom: 0.5px solid var(--separator);
+      background-color: var(--bg-card-subtle);
       display: grid;
       gap: 6px;
     }
@@ -909,14 +1206,18 @@
     .receipt-controls label {
       font-size: 0.8125rem;
       font-weight: 600;
-      color: var(--ink-secondary);
+      color: var(--label-secondary);
     }
 
     .receipt-stage {
       padding: 16px 18px;
-      background-color: #09110D;
+      background-color: #080b09;
       overflow-y: auto;
       flex: 1 1 auto;
+    }
+
+    html[data-theme="light"] .receipt-stage {
+      background-color: #e5e5ea;
     }
 
     #receipt-canvas {
@@ -925,7 +1226,7 @@
       max-width: 400px;
       height: auto;
       margin: 0 auto;
-      border-radius: 6px;
+      border-radius: 10px;
     }
 
     .receipt-dialog-footer {
@@ -935,8 +1236,380 @@
       gap: 8px;
       flex-wrap: wrap;
       padding: 14px 18px;
-      border-top: 1px solid var(--border-seam);
-      background-color: var(--bg-rail);
+      border-top: 0.5px solid var(--separator);
+    }
+
+    #close-receipt-btn {
+      margin-inline-end: auto;
+    }
+
+    /* =========================================================================
+       Liquid Glass Scan Grades Sheet (ArchersHub Screenshot OCR + Paste Text)
+       ========================================================================= */
+    .scan-dialog {
+      width: min(620px, calc(100vw - 24px));
+      max-height: calc(100vh - 32px);
+    }
+
+    .scan-body {
+      padding: 16px 18px;
+      background-color: var(--bg-card-subtle);
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scan-mode-bar,
+    .scan-upload-pane,
+    .scan-paste-pane,
+    .scan-dropzone,
+    .scan-status-card,
+    .scan-error-box,
+    .scan-review-card {
+      flex-shrink: 0;
+    }
+
+    .scan-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scan-privacy-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--label-secondary);
+    }
+
+    .scan-privacy-note svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .scan-dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 24px 18px;
+      border-radius: var(--radius-card);
+      border: 1.5px dashed var(--separator-strong);
+      background-color: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-spring), background-color 160ms var(--ease-spring);
+    }
+
+    .scan-dropzone:hover,
+    .scan-dropzone[data-dragging="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-tint);
+    }
+
+    .scan-dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background-color: var(--accent-tint);
+      border: 0.5px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .scan-dropzone-title {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--label-primary);
+    }
+
+    .scan-dropzone-sub {
+      font-size: 0.8125rem;
+      color: var(--label-secondary);
+      max-width: 44ch;
+    }
+
+    .kbd-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--fill-tertiary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--label-primary);
+    }
+
+    .scan-dropzone[hidden] {
+      display: none;
+    }
+
+    .scan-status-card {
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-control);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scan-status-card[hidden] {
+      display: none;
+    }
+
+    .scan-status-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scan-thumb {
+      width: 56px;
+      height: 42px;
+      border-radius: 8px;
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--bg-control);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .scan-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scan-status-meta {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .scan-status-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--label-primary);
+    }
+
+    .scan-status-sub {
+      font-size: 0.75rem;
+      color: var(--label-secondary);
+      margin-top: 2px;
+    }
+
+    .scan-progress-track {
+      height: 6px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background-color: var(--fill-tertiary);
+      overflow: hidden;
+    }
+
+    .scan-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent);
+      transition: width 180ms var(--ease-spring);
+    }
+
+    .scan-error-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--fail-bg);
+      border: 0.5px solid var(--fail-border);
+      color: var(--fail-ink);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    .scan-error-box[hidden] {
+      display: none;
+    }
+
+    .scan-paste-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scan-paste-pane[hidden],
+    .scan-upload-pane[hidden] {
+      display: none;
+    }
+
+    .scan-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--bg-card);
+      color: var(--label-primary);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .scan-textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .scan-review-card {
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .scan-review-card[hidden] {
+      display: none;
+    }
+
+    .scan-review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 0.5px solid var(--separator);
+      background-color: var(--bg-card-subtle);
+    }
+
+    .scan-review-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--label-primary);
+    }
+
+    .scan-review-list {
+      padding: 6px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scan-review-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 68px 150px 36px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .scan-review-row:last-child {
+      border-bottom: none;
+    }
+
+    .scan-review-row .input-control {
+      min-height: 36px;
+      height: 36px;
+      padding: 5px 10px;
+      font-size: 0.875rem;
+    }
+
+    .scan-review-flag {
+      grid-column: 1 / -1;
+      font-size: 0.75rem;
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+
+    .scan-verify-banner {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-bottom: 0.5px solid var(--separator);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scan-verify-banner[hidden] {
+      display: none;
+    }
+
+    .scan-verify-banner[data-state="match"] {
+      background-color: var(--pass-bg);
+      color: var(--pass-ink);
+    }
+
+    .scan-verify-banner[data-state="mismatch"] {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .scan-raw-details {
+      border-top: 0.5px solid var(--separator);
+      padding: 8px 14px 10px;
+      font-size: 0.75rem;
+      color: var(--label-secondary);
+    }
+
+    .scan-raw-details summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .scan-raw-pre {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-control);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      max-height: 120px;
+      overflow-y: auto;
+      color: var(--label-secondary);
+    }
+
+    #close-scan-btn {
+      margin-inline-end: auto;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    @media (max-width: 600px) {
+      .scan-review-row {
+        grid-template-columns: 74px minmax(0, 1fr) 44px;
+        grid-template-areas:
+          "sub sub rm"
+          "u gr gr";
+      }
+      .scan-review-row .scan-col-sub { grid-area: sub; }
+      .scan-review-row .scan-col-u { grid-area: u; }
+      .scan-review-row .scan-col-gr { grid-area: gr; }
+      .scan-review-row .scan-col-rm { grid-area: rm; justify-self: end; }
+      .scan-review-row .input-control {
+        min-height: 44px;
+        height: 44px;
+      }
     }
 
     .sr-only {
@@ -951,39 +1624,40 @@
       border: 0;
     }
 
-    /* Responsive Mobile & Tablet Layout */
+    /* Responsive Mobile & Tablet Layout (44x44px Apple HIG Touch Floor) */
     @media (max-width: 959px) {
+      .app-shell {
+        padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+        gap: 14px;
+      }
+
       .topbar {
-        padding: 16px 16px;
+        border-radius: 22px;
+        padding: 12px 14px;
       }
 
       .topbar-inner {
         flex-direction: column;
         align-items: stretch;
-        gap: 14px;
+        gap: 12px;
+      }
+
+      .brand p {
+        white-space: normal;
       }
 
       .topbar-actions {
-        justify-content: flex-start;
-        flex-wrap: wrap;
-      }
-
-      .notice-bar {
-        padding: 10px 16px;
+        justify-content: space-between;
       }
 
       .workspace {
         grid-template-columns: minmax(0, 1fr);
-        border-left: none;
-        border-right: none;
+        gap: 14px;
       }
 
       .summary-rail {
         position: static;
         order: -1;
-        min-height: 0;
-        border-left: none;
-        border-bottom: 1px solid var(--border-seam);
         padding: 18px 16px 20px;
       }
 
@@ -998,11 +1672,11 @@
       }
 
       .rows-list {
-        padding: 6px 16px;
+        padding: 4px 16px;
       }
 
       .course-row {
-        grid-template-columns: 90px minmax(0, 1fr) 54px 44px;
+        grid-template-columns: 92px minmax(0, 1fr) 54px 44px;
         grid-template-areas:
           "subject subject pts remove"
           "units grade grade grade";
@@ -1020,7 +1694,7 @@
         display: block;
       }
 
-      .input-control, .btn {
+      .input-control, .btn, .theme-seg-btn {
         min-height: 44px;
       }
 
@@ -1038,13 +1712,62 @@
       }
 
       .ledger-footer {
-        padding: 14px 16px 20px;
+        padding: 14px 16px 16px;
       }
     }
 
+    @media (pointer: coarse) {
+      .btn, .input-control, .theme-seg-btn {
+        min-height: 44px;
+      }
+      .btn-icon-only {
+        width: 44px;
+        min-height: 44px;
+      }
+    }
+
+    /* Apple HIG Accessibility: Increased Contrast */
+    @media (prefers-contrast: more) {
+      :root,
+      html[data-theme="dark"] {
+        --label-secondary: #f2f2f7;
+        --separator: rgba(255, 255, 255, 0.36);
+        --separator-strong: rgba(255, 255, 255, 0.55);
+        --accent: #30db5b;
+        --glass-bg: #1c1c1e;
+        --glass-blur: none;
+      }
+      html[data-theme="light"] {
+        --label-secondary: #1c1c1e;
+        --separator: rgba(0, 0, 0, 0.35);
+        --separator-strong: rgba(0, 0, 0, 0.55);
+        --accent: #005c31;
+        --glass-bg: #ffffff;
+        --glass-blur: none;
+      }
+    }
+
+    /* Apple HIG Accessibility: Reduced Transparency */
+    @media (prefers-reduced-transparency: reduce) {
+      :root,
+      html[data-theme="dark"],
+      html[data-theme="light"] {
+        --glass-bg: var(--glass-solid-fallback);
+        --glass-blur: none;
+      }
+      .receipt-dialog::backdrop {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    /* Apple HIG Accessibility: Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
       }
     }
 
@@ -1054,20 +1777,27 @@
 
     @media print {
       body {
-        background: #FFFFFF;
-        color: #102018;
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+      }
+      .topbar, .receipt-dialog {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
       }
       .topbar-actions, .ledger-footer button, .row-remove-wrap, .notice-bar, .keyboard-hint, .btn-calc-toggle {
         display: none !important;
       }
       .workspace {
         grid-template-columns: minmax(0, 1fr) 280px;
-        border: none;
       }
-      .ledger-pane, .summary-rail, .topbar {
-        background: #FFFFFF;
-        color: #102018;
-        border-color: #D4DFD8;
+      .ledger-pane, .summary-rail {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #d1d1d6 !important;
+        box-shadow: none !important;
       }
       body.printing-receipt .app-shell,
       body.printing-receipt #receipt-dialog {
@@ -1077,7 +1807,7 @@
         display: block !important;
         padding: 0;
         margin: 0;
-        background: #FFFFFF;
+        background: #ffffff;
       }
       body.printing-receipt #receipt-print-img {
         display: block;
@@ -1095,19 +1825,49 @@
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-              <path d="M9 7h6"/>
-              <path d="M9 11h4"/>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6"/>
+              <path d="M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
             </svg>
           </div>
           <div>
             <h1>DLSU Term GPA Calculator</h1>
-            <p>Enter your subjects, units, and grades to check your Term GPA and Dean's List eligibility.</p>
+            <p>Check your Term GPA and Dean's List eligibility.</p>
           </div>
         </div>
 
         <div class="topbar-actions">
+          <div class="theme-segmented" role="group" aria-label="Appearance mode">
+            <button type="button" class="theme-seg-btn" id="theme-dark-btn" data-theme-choice="dark" aria-pressed="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+              <span>Dark</span>
+            </button>
+            <button type="button" class="theme-seg-btn" id="theme-light-btn" data-theme-choice="light" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/><path d="M12 20v2"/>
+                <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                <path d="M2 12h2"/><path d="M20 12h2"/>
+                <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+              <span>Light</span>
+            </button>
+          </div>
+          <button type="button" id="scan-grades-btn" class="btn btn-primary-soft">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <path d="M7 12h10"/>
+              <path d="M9 8h6"/>
+              <path d="M9 16h4"/>
+            </svg>
+            <span>Scan Grades</span>
+          </button>
           <button type="button" id="receipt-btn" class="btn btn-primary">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/>
@@ -1146,8 +1906,23 @@
     <main class="workspace">
       <section class="ledger-pane" aria-labelledby="subjects-heading">
         <div class="ledger-header">
-          <h2 id="subjects-heading">Subjects</h2>
-          <span class="keyboard-hint">Press Enter to move across or add a row</span>
+          <div class="section-heading-row">
+            <span class="icon-tile" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                <path d="M8 7h8"/>
+                <path d="M8 11h6"/>
+              </svg>
+            </span>
+            <h2 id="subjects-heading">Subjects</h2>
+          </div>
+          <span class="keyboard-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3"/>
+              <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"/>
+            </svg>
+            <span>Press Enter to move across or add a row</span>
+          </span>
         </div>
 
         <div class="ledger-columns" aria-hidden="true">
@@ -1161,23 +1936,48 @@
         <div id="rows-container" class="rows-list"></div>
 
         <div class="ledger-footer">
-          <button type="button" id="add-row-btn" class="btn btn-primary-soft">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 5v14"/>
-              <path d="M5 12h14"/>
+          <div class="ledger-footer-actions">
+            <button type="button" id="add-row-btn" class="btn btn-primary-soft">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+              <span>Add subject</span>
+            </button>
+            <button type="button" id="load-sample-btn" class="btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+              </svg>
+              <span>Load sample</span>
+            </button>
+          </div>
+          <span class="ledger-meta-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 2 9 4.5-9 4.5-9-4.5Z"/>
+              <path d="m3 12 9 4.5 9-4.5"/>
+              <path d="m3 17.5 9 4.5 9-4.5"/>
             </svg>
-            <span>Add subject</span>
-          </button>
-          <span id="ledger-meta" class="ledger-meta">0 academic units</span>
+            <span id="ledger-meta" class="ledger-meta">0 academic units</span>
+          </span>
         </div>
       </section>
 
       <aside class="summary-rail" aria-labelledby="deans-list-heading">
         <div class="gpa-block">
-          <span class="gpa-label">Term GPA</span>
+          <div class="gpa-head">
+            <div class="section-heading-row">
+              <span class="icon-tile" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 14 16 10"/>
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+                </svg>
+              </span>
+              <span class="gpa-label">Term GPA</span>
+            </div>
+            <span class="gpa-scale">out of 4.000</span>
+          </div>
           <div class="gpa-readout-row">
             <output id="gpa-value" class="gpa-value" aria-live="polite">—</output>
-            <span class="gpa-scale">out of 4.000</span>
           </div>
           <p id="gpa-submeta" class="gpa-submeta">No graded academic subjects yet</p>
 
@@ -1202,7 +2002,19 @@
           </div>
 
           <button type="button" id="toggle-calc-btn" class="btn btn-calc-toggle" aria-expanded="false" aria-controls="calc-panel">
-            <span id="toggle-calc-label">See calculation</span>
+            <span class="calc-toggle-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="2" width="16" height="20" rx="3"/>
+                <line x1="8" y1="6" x2="16" y2="6"/>
+                <line x1="8" y1="11" x2="8.01" y2="11"/>
+                <line x1="12" y1="11" x2="12.01" y2="11"/>
+                <line x1="16" y1="11" x2="16.01" y2="11"/>
+                <line x1="8" y1="15" x2="8.01" y2="15"/>
+                <line x1="12" y1="15" x2="12.01" y2="15"/>
+                <line x1="16" y1="15" x2="16.01" y2="15"/>
+              </svg>
+              <span id="toggle-calc-label">See calculation</span>
+            </span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m6 9 6 6 6-6"/>
             </svg>
@@ -1212,7 +2024,15 @@
 
         <div class="dl-block">
           <div class="dl-header">
-            <h2 id="deans-list-heading">Dean's List</h2>
+            <div class="section-heading-row">
+              <span class="icon-tile" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="6"/>
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                </svg>
+              </span>
+              <h2 id="deans-list-heading">Dean's List</h2>
+            </div>
             <span id="dl-pill" class="status-pill" data-tier="pending">Pending</span>
           </div>
           <p id="dl-summary" class="dl-summary">Add your graded academic subjects to check Dean's List status.</p>
@@ -1231,7 +2051,17 @@
 
   <dialog id="receipt-dialog" class="receipt-dialog" aria-labelledby="receipt-dialog-title">
     <div class="receipt-dialog-header">
-      <h2 id="receipt-dialog-title">Term GPA receipt</h2>
+      <div class="section-heading-row">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/>
+            <path d="M8 8h8"/>
+            <path d="M8 12h8"/>
+            <path d="M8 16h5"/>
+          </svg>
+        </span>
+        <h2 id="receipt-dialog-title">Term GPA receipt</h2>
+      </div>
       <button type="button" id="close-receipt-x" class="btn btn-icon-only" aria-label="Close receipt preview" title="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 6 6 18"/>
@@ -1263,6 +2093,155 @@
           <line x1="12" y1="15" x2="12" y2="3"/>
         </svg>
         <span id="download-jpeg-label">Download JPEG</span>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="scan-dialog" class="receipt-dialog scan-dialog" aria-labelledby="scan-dialog-title">
+    <div class="receipt-dialog-header">
+      <div class="section-heading-row">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <path d="M7 12h10"/>
+          </svg>
+        </span>
+        <h2 id="scan-dialog-title">Scan ArchersHub Grades</h2>
+      </div>
+      <button type="button" id="close-scan-x" class="btn btn-icon-only" aria-label="Close grade scanner" title="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="scan-body">
+      <div class="scan-mode-bar">
+        <div class="theme-segmented" role="group" aria-label="Import method">
+          <button type="button" class="theme-seg-btn" id="scan-tab-image" data-scan-mode="image" aria-pressed="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 21"/>
+            </svg>
+            <span>Screenshot (OCR)</span>
+          </button>
+          <button type="button" class="theme-seg-btn" id="scan-tab-text" data-scan-mode="text" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="2" width="8" height="4" rx="1"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <path d="M9 12h6"/>
+              <path d="M9 16h4"/>
+            </svg>
+            <span>Paste Text</span>
+          </button>
+        </div>
+        <span class="scan-privacy-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Runs locally in your browser</span>
+        </span>
+      </div>
+
+      <div id="scan-upload-pane" class="scan-upload-pane">
+        <label id="scan-dropzone" class="scan-dropzone" for="scan-file-input">
+          <input type="file" id="scan-file-input" class="sr-only" accept="image/*">
+          <span class="scan-dropzone-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </span>
+          <span class="scan-dropzone-title">Upload ArchersHub grades screenshot</span>
+          <span class="scan-dropzone-sub">
+            Drop a PNG or JPG here, click to browse, or press <span class="kbd-chip">Ctrl+V</span> to paste straight from your clipboard. Crop close to the grades table for best accuracy.
+          </span>
+        </label>
+
+        <div id="scan-status-card" class="scan-status-card" hidden>
+          <div class="scan-status-top">
+            <div id="scan-thumb-slot" class="scan-thumb" aria-hidden="true"></div>
+            <div class="scan-status-meta">
+              <div id="scan-status-label" class="scan-status-label">Preparing screenshot...</div>
+              <div id="scan-status-sub" class="scan-status-sub">Private on-device OCR</div>
+            </div>
+            <button type="button" id="scan-again-btn" class="btn" style="min-height: 32px; padding: 0 11px; font-size: 0.75rem;" hidden>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Scan another</span>
+            </button>
+          </div>
+          <div class="scan-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scan-progress-bar">
+            <div id="scan-progress-fill" class="scan-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="scan-paste-pane" class="scan-paste-pane" hidden>
+        <label for="scan-paste-input" class="field-note" style="color: var(--label-secondary); font-size: 0.8125rem; font-weight: 600;">
+          Copy your ArchersHub or My.LaSalle grades table and paste it below (works 100% offline):
+        </label>
+        <textarea id="scan-paste-input" class="scan-textarea" placeholder="CCPROG1   Computer Programming 1   S12   3.0   4.0&#10;CSMATH1   Differential Calculus    S11   3.0   3.5&#10;NSTP101   National Service         N02   0.0   P"></textarea>
+        <div>
+          <button type="button" id="scan-parse-text-btn" class="btn btn-primary-soft">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>Detect subjects</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="scan-error-box" class="scan-error-box" hidden role="alert"></div>
+
+      <div id="scan-review-card" class="scan-review-card" hidden>
+        <div class="scan-review-head">
+          <span class="scan-review-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span id="scan-review-count">Detected subjects</span>
+          </span>
+          <button type="button" id="scan-add-draft-btn" class="btn" style="min-height: 30px; padding: 0 10px; font-size: 0.75rem;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+            <span>Add row</span>
+          </button>
+        </div>
+        <div id="scan-verify-banner" class="scan-verify-banner" hidden></div>
+        <div id="scan-review-list" class="scan-review-list"></div>
+        <details id="scan-raw-details" class="scan-raw-details" hidden>
+          <summary>View raw OCR text</summary>
+          <pre id="scan-raw-pre" class="scan-raw-pre"></pre>
+        </details>
+      </div>
+    </div>
+
+    <div class="receipt-dialog-footer">
+      <button type="button" id="close-scan-btn" class="btn">Cancel</button>
+      <button type="button" id="scan-append-btn" class="btn btn-primary-soft" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14"/><path d="M5 12h14"/>
+        </svg>
+        <span>Append</span>
+      </button>
+      <button type="button" id="scan-replace-btn" class="btn btn-primary" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>Replace subjects</span>
       </button>
     </div>
   </dialog>
@@ -1655,7 +2634,7 @@
       }
 
       function formatReceiptTimestamp(date) {
-        const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+        const d = date && typeof date.getTime === 'function' && !Number.isNaN(date.getTime()) ? date : new Date();
         const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         const mon = months[d.getMonth()];
         const day = String(d.getDate()).padStart(2, '0');
@@ -1754,6 +2733,301 @@
         return Math.round((clamped / 4) * 1000) / 10;
       }
 
+      const OCR_STOP_CODES = new Set([
+        'COURSE', 'COURSES', 'SUBJECT', 'SUBJECTS', 'SECTION', 'REMARKS', 'REMARK',
+        'PASSED', 'FAILED', 'CREDIT', 'CREDITS', 'STATUS', 'GRADES', 'MIDTERM',
+        'FINALS', 'HONORS', 'TOTALS', 'AVERAGE', 'ACADEMIC', 'WITHDRAWN', 'ENROLLED',
+        'DROPPED', 'ARCHERS', 'ARCHERSHUB', 'UNIVERSITY', 'STUDENT', 'PROGRAM',
+        'COLLEGE', 'SCHOOL', 'HISTORY', 'SUMMARY', 'RESULTS', 'REPORT', 'CURRENT',
+        'LASALLE', 'SYSTEM', 'PORTAL', 'RECORD', 'RECORDS', 'RATING', 'WEIGHT',
+      ]);
+
+      function normalizeOcrNumbers(text) {
+        return String(text || '')
+          .replace(/(\d)[,·](\d)/g, '$1.$2')
+          .replace(/([0-4])\.[Oo](?!\w)/g, '$1.0')
+          .replace(/(^|[^\w])[Oo]\.0(?!\w)/g, '$10.0')
+          .replace(/(^|[^\w])[Il]\.([05]0?)(?!\w)/g, '$11.$2');
+      }
+
+      function isSummaryOrHeaderLine(line) {
+        return /(?:^|\b)(?:term\s*gpa|cumulative\s*gpa|cgpa|sgpa|registered\s*credits|earn(?:ed)?\s*credits|academic\s*session|overall\s*grade|total\s*(?:academic\s*)?units|view\s*grades|archer'?s?\s*hub|de\s*la\s*salle|page\s+\d+\s+of\s+\d+|course\s+code|subject\s+code)(?:\b|$)/i.test(line);
+      }
+
+      function normalizeCourseCodeOcr(code) {
+        let fixed = String(code || '').toUpperCase();
+        // Fix I/l mistaken for 1 when adjacent to digits (e.g. NSTP10I -> NSTP101, STTI01A -> STT101A)
+        fixed = fixed.replace(/(?<=\d)I|I(?=\d)/g, '1');
+        // Fix trailing I mistaken for part-number 1 in 7-char DLSU codes (e.g. SOLLDTI -> SOLLDT1, CCPROGI -> CCPROG1)
+        if (/^[A-Z]{6}I$/.test(fixed) && !/(?:AI|UI|PI|API|GUI|FILI|SEMI|MINI|OMNI|ANTI)$/.test(fixed)) {
+          fixed = `${fixed.slice(0, 6)}1`;
+        }
+        return fixed;
+      }
+
+      function extractCourseCodeAtStart(line) {
+        const cleaned = line
+          .replace(/^[|\s•·\-*]+/, '')
+          .replace(/^\d{1,2}[.)]?\s+/, '')
+          .replace(/^\[(?=[A-Z]{4,8}[0-9A-Z]*(?=[-\s:|]))/, 'I');
+        const match = cleaned.match(/^([A-Z]{2,7}\d{1,4}[A-Z0-9]{0,4}|[A-Z]{2,6}-[A-Z]?\d{1,3}|[A-Z]{6,9})(?=\s|$|[|:\-])/);
+        if (!match) return null;
+        const token = normalizeCourseCodeOcr(match[1]);
+        if (token.length < 5 || token.length > 10) return null;
+        if (OCR_STOP_CODES.has(token)) return null;
+        return {
+          code: token,
+          rest: cleaned.slice(match[0].length).replace(/^[\s\-:|]+/, '').trim(),
+        };
+      }
+
+      function normalizeDlsuGradeToken(rawToken) {
+        const raw = String(rawToken || '').trim().toUpperCase();
+        if (!raw) return null;
+        // Handle ArchersHub oval pill borders read by OCR as (, ), C, O, |, [ around grades like (4.00) or C3.00)
+        const pillMatch = raw.match(/^[(\[|{CO]?([0-4]\.[05]0?)[)\]|}CO]?$/);
+        if (pillMatch) {
+          const val = Number(pillMatch[1]);
+          if (val >= 0 && val <= 4) {
+            const formatted = val.toFixed(1);
+            if (NUMERIC_GRADES.has(formatted)) {
+              return { grade: formatted, explicit: true };
+            }
+          }
+        }
+        const t = raw.replace(/^[^A-Za-z0-9.]+|[^A-Za-z0-9.]+$/g, '');
+        if (!t) return null;
+        if (t === 'W' || t === 'WITHDRAWN' || t === 'DRP') return { grade: 'W', explicit: t === 'W' };
+        if (t === 'P') return { grade: 'P', explicit: true };
+        if (t === 'F') return { grade: 'F', explicit: true };
+        if (t === 'PASS' || t === 'PASSED') return { grade: 'P', explicit: false };
+        if (t === 'FAIL' || t === 'FAILED') return { grade: 'F', explicit: false };
+        return null;
+      }
+
+      function parseUnitCandidate(rawToken) {
+        const trimmed = String(rawToken || '').trim();
+        const paren = /^\(([^)]+)\)$/.exec(trimmed);
+        const inner = (paren ? paren[1] : trimmed).replace(/^[^0-9.]+|[^0-9.]+$/g, '');
+        if (!/^\d{1,2}(?:\.\d{1,2})?$/.test(inner)) return null;
+        const parsed = parseUnits(inner);
+        if (parsed === null) return null;
+        return { units: parsed, parenthesized: Boolean(paren) };
+      }
+
+      function extractUnitsAndGrade(tailText) {
+        const normalized = normalizeOcrNumbers(tailText);
+        const tokens = normalized.split(/[\s|]+/).filter(Boolean);
+        if (tokens.length === 0) return null;
+
+        let grade = null;
+        let gradeIdx = -1;
+        let fallbackRemark = null;
+        let fallbackIdx = -1;
+
+        for (let i = tokens.length - 1; i >= 0; i -= 1) {
+          const res = normalizeDlsuGradeToken(tokens[i]);
+          if (!res) continue;
+          if (res.explicit) {
+            grade = res.grade;
+            gradeIdx = i;
+            break;
+          }
+          if (!fallbackRemark) {
+            fallbackRemark = res.grade;
+            fallbackIdx = i;
+          }
+        }
+
+        if (!grade && fallbackRemark) {
+          grade = fallbackRemark;
+          gradeIdx = fallbackIdx;
+        }
+        if (!grade) return null;
+
+        let unitMatch = null;
+        for (let i = gradeIdx - 1; i >= 0; i -= 1) {
+          const candidate = parseUnitCandidate(tokens[i]);
+          if (candidate) {
+            unitMatch = candidate;
+            break;
+          }
+        }
+
+        let unitsStr = '3';
+        let needsReview = false;
+        if (grade === 'P' || grade === 'F') {
+          unitsStr = '0';
+        } else if (unitMatch) {
+          unitsStr = formatUnits(unitMatch.units);
+        } else {
+          unitsStr = '3';
+          needsReview = true;
+        }
+
+        return { units: unitsStr, grade, needsReview };
+      }
+
+      /**
+       * Reconstruct true horizontal table rows from Tesseract word bounding boxes
+       * so wide ArchersHub tables never split Course and Credits/Grade into separate blocks.
+       */
+      function reconstructOcrRowsFromWords(words) {
+        if (!Array.isArray(words) || words.length === 0) return '';
+        const valid = words
+          .filter((w) => w && typeof w.text === 'string' && w.text.trim() && w.bbox)
+          .map((w) => {
+            const { x0 = 0, y0 = 0, x1 = 0, y1 = 0 } = w.bbox;
+            const h = Math.max(1, y1 - y0);
+            return {
+              text: w.text.trim(),
+              x0,
+              yCenter: (y0 + y1) / 2,
+              height: h,
+            };
+          });
+        if (valid.length === 0) return '';
+
+        const heights = valid.map((w) => w.height).sort((a, b) => a - b);
+        const medianH = heights[Math.floor(heights.length / 2)] || 16;
+        const rowTolerance = Math.max(10, medianH * 0.75);
+
+        valid.sort((a, b) => (a.yCenter - b.yCenter) || (a.x0 - b.x0));
+
+        const rows = [];
+        valid.forEach((word) => {
+          let targetRow = null;
+          for (let i = rows.length - 1; i >= 0; i -= 1) {
+            if (Math.abs(word.yCenter - rows[i].yMean) <= rowTolerance) {
+              targetRow = rows[i];
+              break;
+            }
+          }
+          if (!targetRow) {
+            rows.push({ yMean: word.yCenter, words: [word] });
+          } else {
+            targetRow.words.push(word);
+            targetRow.yMean = targetRow.words.reduce((acc, item) => acc + item.yCenter, 0) / targetRow.words.length;
+          }
+        });
+
+        return rows
+          .sort((a, b) => a.yMean - b.yMean)
+          .map((row) => row.words.sort((a, b) => a.x0 - b.x0).map((w) => w.text).join(' '))
+          .join('\n');
+      }
+
+      /**
+       * Extract Academic Session / Term label from ArchersHub screenshots (e.g. "AY 2026-2027 Term 1 - Trimester 7").
+       */
+      function extractTermLabelFromText(rawText) {
+        if (typeof rawText !== 'string') return '';
+        const lines = rawText.replace(/\r\n?/g, '\n').split('\n').map((l) => l.trim()).filter(Boolean);
+        for (let i = 0; i < lines.length; i += 1) {
+          const m = lines[i].match(/(AY\s*\d{4}\s*-\s*\d{4}(?:\s*Term\s*\d(?:\s*-\s*Trimester\s*\d)?)?|Term\s*\d\s*,?\s*AY\s*\d{4}\s*-\s*\d{4})/i);
+          if (m) {
+            return m[1].replace(/\s+/g, ' ').replace(/[\s\-&|]+$/, '').trim().slice(0, 36);
+          }
+        }
+        return '';
+      }
+
+      /**
+       * Extract expected SGPA and earned/registered credits from ArchersHub header badges for scan cross-checking.
+       */
+      function extractExpectedSummaryFromText(rawText) {
+        if (typeof rawText !== 'string') return { sgpa: null, credits: null };
+        const norm = normalizeOcrNumbers(rawText);
+        const sgpaMatch = norm.match(/\bSGPA\s*[:\-]?\s*([0-4]\.\d{2,3})\b/i);
+        const earnMatch = norm.match(/\bEarn(?:ed)?\s*Credits\s*[:\-]?\s*(\d{1,2}(?:\.\d+)?)\b/i);
+        const regMatch = norm.match(/\bRegistered\s*Credits\s*[:\-]?\s*(\d{1,2}(?:\.\d+)?)\b/i);
+        const sgpa = sgpaMatch ? Number(sgpaMatch[1]).toFixed(3) : null;
+        const rawCred = earnMatch ? earnMatch[1] : (regMatch ? regMatch[1] : null);
+        const parsedCred = rawCred !== null ? Number(rawCred) : Number.NaN;
+        const credits = Number.isFinite(parsedCred) && parsedCred >= 0 && parsedCred <= 40
+          ? Math.round(parsedCred * 100) / 100
+          : null;
+        return { sgpa, credits };
+      }
+
+      /**
+       * Parse raw text from an ArchersHub or My.LaSalle grades screenshot or clipboard copy.
+       */
+      function parseArchersHubText(rawText) {
+        if (typeof rawText !== 'string' || !rawText.trim()) return [];
+        const lines = rawText
+          .replace(/\r\n?/g, '\n')
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+
+        const detected = [];
+        const seen = new Set();
+        const orphanCodes = [];
+        const orphanPairs = [];
+
+        for (let i = 0; i < lines.length; i += 1) {
+          const line = lines[i];
+          if (isSummaryOrHeaderLine(line)) continue;
+          const start = extractCourseCodeAtStart(line);
+
+          if (start) {
+            let combinedRest = start.rest;
+            let parsed = extractUnitsAndGrade(combinedRest);
+            let consumed = 0;
+
+            while (!parsed && consumed < 2 && i + consumed + 1 < lines.length) {
+              const nextLine = lines[i + consumed + 1];
+              if (isSummaryOrHeaderLine(nextLine) || extractCourseCodeAtStart(nextLine)) {
+                break;
+              }
+              consumed += 1;
+              combinedRest = `${combinedRest} ${nextLine}`.trim();
+              parsed = extractUnitsAndGrade(combinedRest);
+            }
+
+            if (parsed) {
+              i += consumed;
+              if (!seen.has(start.code)) {
+                seen.add(start.code);
+                detected.push({
+                  subject: start.code,
+                  units: parsed.units,
+                  grade: parsed.grade,
+                  needsReview: parsed.needsReview,
+                });
+              }
+            } else if (!seen.has(start.code)) {
+              orphanCodes.push(start.code);
+            }
+          } else {
+            // Check for column-split standalone "3.00   4.00" rows
+            const pair = extractUnitsAndGrade(line);
+            if (pair && !pair.needsReview) {
+              orphanPairs.push(pair);
+            }
+          }
+        }
+
+        // Column-split fallback: pair unmatched course codes with standalone units+grade rows in order
+        if (detected.length === 0 && orphanCodes.length > 0 && orphanPairs.length > 0) {
+          const count = Math.min(orphanCodes.length, orphanPairs.length);
+          for (let k = 0; k < count; k += 1) {
+            const code = orphanCodes[k];
+            if (seen.has(code)) continue;
+            seen.add(code);
+            detected.push({
+              subject: code,
+              units: orphanPairs[k].units,
+              grade: orphanPairs[k].grade,
+              needsReview: orphanPairs[k].needsReview,
+            });
+          }
+        }
+
+        return detected;
+      }
+
       globalThis.DlsuGpaEngine = {
         STORAGE_KEY,
         GRADE_OPTIONS,
@@ -1766,6 +3040,10 @@
         formatUnits,
         roundDlsuGpa,
         getGaugePercent,
+        reconstructOcrRowsFromWords,
+        extractTermLabelFromText,
+        extractExpectedSummaryFromText,
+        parseArchersHubText,
         createRow,
         createDefaultRows,
         calculateTermGpa,
@@ -1784,6 +3062,36 @@
       const engine = globalThis.DlsuGpaEngine;
       const rowsContainer = document.getElementById('rows-container');
       const addRowBtn = document.getElementById('add-row-btn');
+      const loadSampleBtn = document.getElementById('load-sample-btn');
+      const themeButtons = document.querySelectorAll('[data-theme-choice]');
+      const scanGradesBtn = document.getElementById('scan-grades-btn');
+      const scanDialog = document.getElementById('scan-dialog');
+      const closeScanX = document.getElementById('close-scan-x');
+      const closeScanBtn = document.getElementById('close-scan-btn');
+      const scanModeButtons = document.querySelectorAll('[data-scan-mode]');
+      const scanUploadPane = document.getElementById('scan-upload-pane');
+      const scanPastePane = document.getElementById('scan-paste-pane');
+      const scanDropzone = document.getElementById('scan-dropzone');
+      const scanFileInput = document.getElementById('scan-file-input');
+      const scanStatusCard = document.getElementById('scan-status-card');
+      const scanThumbSlot = document.getElementById('scan-thumb-slot');
+      const scanAgainBtn = document.getElementById('scan-again-btn');
+      const scanStatusLabel = document.getElementById('scan-status-label');
+      const scanStatusSub = document.getElementById('scan-status-sub');
+      const scanProgressBar = document.getElementById('scan-progress-bar');
+      const scanProgressFill = document.getElementById('scan-progress-fill');
+      const scanPasteInput = document.getElementById('scan-paste-input');
+      const scanParseTextBtn = document.getElementById('scan-parse-text-btn');
+      const scanErrorBox = document.getElementById('scan-error-box');
+      const scanReviewCard = document.getElementById('scan-review-card');
+      const scanReviewCount = document.getElementById('scan-review-count');
+      const scanVerifyBanner = document.getElementById('scan-verify-banner');
+      const scanReviewList = document.getElementById('scan-review-list');
+      const scanAddDraftBtn = document.getElementById('scan-add-draft-btn');
+      const scanRawDetails = document.getElementById('scan-raw-details');
+      const scanRawPre = document.getElementById('scan-raw-pre');
+      const scanAppendBtn = document.getElementById('scan-append-btn');
+      const scanReplaceBtn = document.getElementById('scan-replace-btn');
       const receiptBtn = document.getElementById('receipt-btn');
       const resetBtn = document.getElementById('reset-btn');
       const copyBtn = document.getElementById('copy-summary-btn');
@@ -1869,6 +3177,55 @@
 
       function isExcludedGrade(grade) {
         return grade === 'W' || grade === 'P' || grade === 'F';
+      }
+
+      function createTierIcon(tier) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '12');
+        svg.setAttribute('height', '12');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.3');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        if (tier === 'first') {
+          const star = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          star.setAttribute('points', '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2');
+          star.setAttribute('fill', 'currentColor');
+          svg.appendChild(star);
+        } else if (tier === 'second') {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', '12');
+          c.setAttribute('cy', '9');
+          c.setAttribute('r', '5.5');
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', 'M15 13.5 16.5 22 12 19.5 7.5 22 9 13.5');
+          svg.append(c, p);
+        } else if (tier === 'ineligible') {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', '12');
+          c.setAttribute('cy', '12');
+          c.setAttribute('r', '9');
+          const l1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          l1.setAttribute('x1', '12'); l1.setAttribute('y1', '8');
+          l1.setAttribute('x2', '12'); l1.setAttribute('y2', '12.5');
+          const l2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          l2.setAttribute('x1', '12'); l2.setAttribute('y1', '16');
+          l2.setAttribute('x2', '12.01'); l2.setAttribute('y2', '16');
+          svg.append(c, l1, l2);
+        } else {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', '12');
+          c.setAttribute('cy', '12');
+          c.setAttribute('r', '9');
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          p.setAttribute('points', '12 7 12 12 15.5 14');
+          svg.append(c, p);
+        }
+        return svg;
       }
 
       function createSvgIcon(type) {
@@ -2159,7 +3516,7 @@
         renderCalcBreakdown(result);
 
         dlPillEl.dataset.tier = result.deansList.tier;
-        dlPillEl.textContent = result.deansList.label;
+        dlPillEl.replaceChildren(createTierIcon(result.deansList.tier), document.createTextNode(result.deansList.label));
         dlSummaryEl.textContent = result.deansList.summary;
 
         const criteriaOrder = [
@@ -2810,7 +4167,596 @@
         announce('Restored previous subjects.');
       }
 
+      const THEME_STORAGE_KEY = 'dlsu-gpa-calculator:theme';
+
+      function applyTheme(theme, persistTheme = true) {
+        const next = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        themeButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.themeChoice === next ? 'true' : 'false');
+        });
+        if (persistTheme && storage) {
+          try {
+            storage.setItem(THEME_STORAGE_KEY, next);
+          } catch {
+            // Ignore storage write errors in restricted contexts.
+          }
+        }
+      }
+
+      function initTheme() {
+        let saved = null;
+        if (storage) {
+          try {
+            saved = storage.getItem(THEME_STORAGE_KEY);
+          } catch {
+            saved = null;
+          }
+        }
+        applyTheme(saved === 'light' ? 'light' : 'dark', false);
+      }
+
+      function handleLoadSample() {
+        undoSnapshot = rows.map((r) => ({ ...r }));
+        rows = [
+          engine.createRow({ subject: 'CCPROG1', units: '3', grade: '4.0' }),
+          engine.createRow({ subject: 'CSMATH1', units: '3', grade: '3.5' }),
+          engine.createRow({ subject: 'GEPCOMM', units: '3', grade: '3.5' }),
+          engine.createRow({ subject: 'LCLSONE', units: '3', grade: '3.5' }),
+          engine.createRow({ subject: 'NSTP101', units: '0', grade: 'P' }),
+        ];
+        persist();
+        renderRows();
+        renderSummary();
+        showNotice('Loaded a sample First Honors term.', true);
+        announce('Loaded sample First Honors subjects.');
+      }
+
+      let scanDraftRows = [];
+      let scanExpectedSummary = { sgpa: null, credits: null };
+      let scanOpener = null;
+      let scanThumbUrl = null;
+      let tesseractLoadPromise = null;
+      let isScanning = false;
+
+      function setScanMode(mode) {
+        const isText = mode === 'text';
+        scanModeButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.scanMode === (isText ? 'text' : 'image') ? 'true' : 'false');
+        });
+        scanUploadPane.hidden = isText;
+        scanPastePane.hidden = !isText;
+        if (isText) scanPasteInput.focus();
+      }
+
+      function showScanError(msg) {
+        scanErrorBox.textContent = msg;
+        scanErrorBox.hidden = false;
+      }
+
+      function clearScanError() {
+        scanErrorBox.textContent = '';
+        scanErrorBox.hidden = true;
+      }
+
+      function updateScanProgress(pct, label, sub) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        scanProgressFill.style.width = `${clamped}%`;
+        scanProgressBar.setAttribute('aria-valuenow', String(clamped));
+        if (label) scanStatusLabel.textContent = label;
+        if (sub !== undefined) scanStatusSub.textContent = sub;
+      }
+
+      const TESSERACT_CDNS = [
+        {
+          offline: false,
+          script: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+          workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+          corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',
+          langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+        },
+        {
+          offline: false,
+          script: 'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',
+          workerPath: 'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',
+          corePath: 'https://unpkg.com/tesseract.js-core@5.1.0',
+          langPath: 'https://unpkg.com/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+        },
+      ];
+      let activeOcrConfig = null;
+
+      function getLocalOcrConfig() {
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+          return null;
+        }
+        const base = new URL('./vendor/ocr/', window.location.href).href.replace(/\/$/, '');
+        return {
+          offline: true,
+          script: `${base}/tesseract.min.js`,
+          workerPath: `${base}/worker.min.js`,
+          corePath: base,
+          langPath: base,
+        };
+      }
+
+      function loadScriptUrl(url, useCrossOrigin = false) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = url;
+          script.async = true;
+          if (useCrossOrigin) script.crossOrigin = 'anonymous';
+          script.onload = () => resolve();
+          script.onerror = () => {
+            script.remove();
+            reject(new Error(`Failed to load ${url}`));
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      function loadTesseract() {
+        if (window.Tesseract && typeof window.Tesseract.createWorker === 'function' && activeOcrConfig) {
+          return Promise.resolve({ Tesseract: window.Tesseract, config: activeOcrConfig });
+        }
+        if (tesseractLoadPromise) return tesseractLoadPromise;
+        tesseractLoadPromise = (async () => {
+          const localCfg = getLocalOcrConfig();
+          const candidates = localCfg ? [localCfg, ...TESSERACT_CDNS] : TESSERACT_CDNS;
+
+          for (let i = 0; i < candidates.length; i += 1) {
+            const cfg = candidates[i];
+            try {
+              await loadScriptUrl(cfg.script, !cfg.offline);
+              if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') {
+                activeOcrConfig = cfg;
+                return { Tesseract: window.Tesseract, config: cfg };
+              }
+            } catch {
+              // Try next source.
+            }
+          }
+          tesseractLoadPromise = null;
+          if (window.location.protocol === 'file:') {
+            throw new Error('To scan screenshots 100% offline, double-click Open Calculator.cmd in your dlsu-gpa-calculator folder (browsers block local WASM files on file://) — or use the Paste Text tab.');
+          }
+          throw new Error('Could not load the offline OCR bundle (vendor/ocr/). Make sure you launched via Open Calculator.cmd or use the Paste Text tab.');
+        })();
+        return tesseractLoadPromise;
+      }
+
+      async function preprocessScreenshotForOcr(file) {
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Could not read image file.'));
+            el.src = imgUrl;
+          });
+
+          // Always upscale desktop/mobile screenshots (~2x) so small 11px grade digits become crisp 22px+ glyphs
+          const scale = img.naturalWidth <= 2000 ? 2 : Math.min(2, 3800 / Math.max(1, img.naturalWidth));
+          const width = Math.min(3800, Math.max(1, Math.round(img.naturalWidth * scale)));
+          const height = Math.min(4800, Math.max(1, Math.round(img.naturalHeight * scale)));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const frame = ctx.getImageData(0, 0, width, height);
+          const data = frame.data;
+          let lumSum = 0;
+          const totalPx = data.length / 4;
+
+          for (let i = 0; i < data.length; i += 4) {
+            lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          }
+          const isDarkScreenshot = (lumSum / Math.max(1, totalPx)) < 128;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+
+            // On light ArchersHub screenshots, erase light/medium green pill ovals so grades read cleanly without borders
+            if (!isDarkScreenshot && g > r + 14 && g > b + 12 && r > 55) {
+              data[i] = 255;
+              data[i + 1] = 255;
+              data[i + 2] = 255;
+              continue;
+            }
+
+            let v = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (isDarkScreenshot) v = 255 - v;
+
+            // Deepen subtle gray text (like ArchersHub's gray grade numerals) while keeping page background pure white
+            if (v > 232) {
+              v = 255;
+            } else {
+              v = Math.max(0, Math.min(255, (v - 165) * 2.1 + 140));
+            }
+            data[i] = v;
+            data[i + 1] = v;
+            data[i + 2] = v;
+          }
+          ctx.putImageData(frame, 0, 0);
+          return { canvas, isDarkScreenshot };
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+        }
+      }
+
+      function updateScanVerifyBanner() {
+        if (!scanExpectedSummary.sgpa || scanDraftRows.length === 0) {
+          scanVerifyBanner.hidden = true;
+          return;
+        }
+        const check = engine.calculateTermGpa(scanDraftRows.map((d, i) => ({
+          id: `draft-${i}`,
+          subject: d.subject,
+          units: d.units,
+          grade: d.grade,
+        })));
+        const matchesGpa = check.gpaFormatted === scanExpectedSummary.sgpa;
+        const matchesCredits = scanExpectedSummary.credits === null || check.academicUnits === scanExpectedSummary.credits;
+        scanVerifyBanner.hidden = false;
+        if (matchesGpa && matchesCredits) {
+          scanVerifyBanner.dataset.state = 'match';
+          scanVerifyBanner.textContent = `Verified — matches ArchersHub SGPA ${scanExpectedSummary.sgpa} (${engine.formatUnits(check.academicUnits)} credits)`;
+        } else {
+          scanVerifyBanner.dataset.state = 'mismatch';
+          const credText = scanExpectedSummary.credits !== null ? ` / ${engine.formatUnits(scanExpectedSummary.credits)} credits` : '';
+          scanVerifyBanner.textContent = `Computed ${check.gpaFormatted} (${engine.formatUnits(check.academicUnits)} credits) vs ArchersHub SGPA ${scanExpectedSummary.sgpa}${credText} — double-check rows below`;
+        }
+      }
+
+      async function tryWindowsNativeOcr(file) {
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+          return null;
+        }
+        const host = window.location.hostname;
+        if (host !== '127.0.0.1' && host !== 'localhost') {
+          return null;
+        }
+        try {
+          const buf = await file.arrayBuffer();
+          const res = await fetch('/api/ocr', {
+            method: 'POST',
+            headers: { 'Content-Type': file.type || 'application/octet-stream' },
+            body: buf,
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && (Array.isArray(data.words) || typeof data.text === 'string')) {
+            return data;
+          }
+          return null;
+        } catch {
+          return null;
+        }
+      }
+
+      function renderScanDraftList(rawText = '') {
+        scanReviewList.replaceChildren();
+        const count = scanDraftRows.length;
+        scanReviewCount.textContent = count === 1 ? '1 detected subject' : `${count} detected subjects`;
+        scanAppendBtn.disabled = count === 0;
+        scanReplaceBtn.disabled = count === 0;
+        scanReviewCard.hidden = false;
+        updateScanVerifyBanner();
+
+        if (rawText && rawText.trim()) {
+          scanRawPre.textContent = rawText.trim();
+          scanRawDetails.hidden = false;
+        } else {
+          scanRawDetails.hidden = true;
+        }
+
+        if (count === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'calc-empty-note';
+          empty.style.padding = '10px 0';
+          empty.textContent = 'No DLSU course rows were detected. Try cropping closer to the grades table, or add rows manually below.';
+          scanReviewList.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        scanDraftRows.forEach((draft, idx) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'scan-review-row';
+
+          const subInput = document.createElement('input');
+          subInput.type = 'text';
+          subInput.className = 'input-control scan-col-sub';
+          subInput.value = draft.subject;
+          subInput.placeholder = 'e.g. CCPROG1';
+          subInput.setAttribute('aria-label', `Detected subject ${idx + 1}`);
+          subInput.addEventListener('input', () => {
+            draft.subject = subInput.value;
+          });
+
+          const uInput = document.createElement('input');
+          uInput.type = 'number';
+          uInput.min = '0';
+          uInput.max = '12';
+          uInput.step = '0.5';
+          uInput.className = 'input-control input-units scan-col-u';
+          uInput.value = draft.units;
+          uInput.setAttribute('aria-label', `Detected units ${idx + 1}`);
+          uInput.addEventListener('input', () => {
+            draft.units = uInput.value;
+            updateScanVerifyBanner();
+          });
+
+          const gSelect = document.createElement('select');
+          gSelect.className = 'input-control select-grade scan-col-gr';
+          gSelect.setAttribute('aria-label', `Detected grade ${idx + 1}`);
+          engine.GRADE_OPTIONS.forEach((opt) => {
+            const optEl = document.createElement('option');
+            optEl.value = opt.value;
+            optEl.textContent = opt.label;
+            gSelect.appendChild(optEl);
+          });
+          gSelect.value = draft.grade;
+          gSelect.addEventListener('change', () => {
+            draft.grade = gSelect.value;
+            updateScanVerifyBanner();
+          });
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn btn-icon-only scan-col-rm';
+          rmBtn.setAttribute('aria-label', `Remove detected row ${idx + 1}`);
+          rmBtn.appendChild(createRemoveSvg());
+          rmBtn.addEventListener('click', () => {
+            scanDraftRows.splice(idx, 1);
+            renderScanDraftList(scanRawPre.textContent);
+          });
+
+          rowEl.append(subInput, uInput, gSelect, rmBtn);
+
+          if (draft.needsReview) {
+            const flag = document.createElement('div');
+            flag.className = 'scan-review-flag';
+            flag.textContent = 'Units were not clearly visible — defaulted to 3. Please verify.';
+            rowEl.appendChild(flag);
+          }
+
+          frag.appendChild(rowEl);
+        });
+        scanReviewList.appendChild(frag);
+      }
+
+      async function handleScreenshotFile(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          showScanError('Please choose a valid PNG, JPG, or WebP screenshot.');
+          return;
+        }
+        if (isScanning) return;
+        isScanning = true;
+        clearScanError();
+        setScanMode('image');
+
+        if (scanThumbUrl) URL.revokeObjectURL(scanThumbUrl);
+        scanThumbUrl = URL.createObjectURL(file);
+        const thumbImg = document.createElement('img');
+        thumbImg.src = scanThumbUrl;
+        thumbImg.alt = 'Uploaded screenshot thumbnail';
+        scanThumbSlot.replaceChildren(thumbImg);
+        scanThumbSlot.removeAttribute('aria-hidden');
+        scanDropzone.hidden = true;
+        scanAgainBtn.hidden = true;
+        scanStatusCard.hidden = false;
+        scanReviewCard.hidden = true;
+        scanAppendBtn.disabled = true;
+        scanReplaceBtn.disabled = true;
+        updateScanProgress(8, 'Preparing screenshot...', 'Optimizing contrast for OCR');
+
+        try {
+          let ocrWords = [];
+          let fallbackText = '';
+          let engineLabel = 'Windows Native OCR (offline)';
+
+          updateScanProgress(25, 'Scanning with Windows Native OCR...', 'Fast 100% offline recognition');
+          const nativeRes = await tryWindowsNativeOcr(file);
+
+          if (nativeRes) {
+            ocrWords = Array.isArray(nativeRes.words) ? nativeRes.words : [];
+            fallbackText = typeof nativeRes.text === 'string' ? nativeRes.text : '';
+            updateScanProgress(85, 'Parsing ArchersHub table...', engineLabel);
+          } else {
+            engineLabel = 'Local Tesseract OCR (offline)';
+            const { canvas, isDarkScreenshot } = await preprocessScreenshotForOcr(file);
+            updateScanProgress(22, 'Starting offline OCR engine...', isDarkScreenshot ? 'Dark screenshot detected — inverted for accuracy' : '100% local on-device recognition');
+
+            const { Tesseract, config } = await loadTesseract();
+            const worker = await Tesseract.createWorker('eng', 1, {
+              workerPath: config.workerPath,
+              corePath: config.corePath,
+              langPath: config.langPath,
+              gzip: true,
+              workerBlobURL: !config.offline,
+              cacheMethod: config.offline ? 'none' : 'write',
+              logger: (msg) => {
+                if (msg && msg.status === 'recognizing text' && typeof msg.progress === 'number') {
+                  const pct = 30 + Math.round(msg.progress * 68);
+                  updateScanProgress(pct, `Reading ArchersHub grades (${Math.round(msg.progress * 100)}%)...`, config.offline ? 'Running 100% offline from local OCR bundle' : 'Processing locally in your browser');
+                }
+              },
+            });
+
+            let ocrResult;
+            try {
+              ocrResult = await worker.recognize(canvas);
+            } finally {
+              await worker.terminate();
+            }
+            ocrWords = ocrResult && ocrResult.data && Array.isArray(ocrResult.data.words) ? ocrResult.data.words : [];
+            fallbackText = (ocrResult && ocrResult.data && ocrResult.data.text) ? ocrResult.data.text : '';
+          }
+
+          const reconstructedText = engine.reconstructOcrRowsFromWords(ocrWords);
+          const rawText = reconstructedText || fallbackText;
+          scanDraftRows = engine.parseArchersHubText(rawText);
+          if (scanDraftRows.length === 0 && fallbackText && fallbackText !== rawText) {
+            scanDraftRows = engine.parseArchersHubText(fallbackText);
+          }
+          scanExpectedSummary = engine.extractExpectedSummaryFromText(`${rawText}\n${fallbackText}`);
+          const detectedTerm = engine.extractTermLabelFromText(rawText) || engine.extractTermLabelFromText(fallbackText);
+          if (detectedTerm && !receiptTermInput.value.trim()) {
+            receiptTermInput.value = detectedTerm;
+          }
+          updateScanProgress(100, scanDraftRows.length > 0 ? `Found ${scanDraftRows.length} subject${scanDraftRows.length === 1 ? '' : 's'}` : 'Scan complete — review raw text', detectedTerm ? `${detectedTerm} · ${engineLabel}` : engineLabel);
+          renderScanDraftList(rawText);
+          announce(`Scan complete. Found ${scanDraftRows.length} subjects.`);
+        } catch (err) {
+          scanDropzone.hidden = false;
+          showScanError(err && err.message ? err.message : 'Failed to scan screenshot.');
+          updateScanProgress(0, 'Scan interrupted', 'Try again or use the Paste Text tab');
+        } finally {
+          isScanning = false;
+          scanAgainBtn.hidden = false;
+          scanFileInput.value = '';
+        }
+      }
+
+      function openScanDialog() {
+        scanOpener = document.activeElement;
+        clearScanError();
+        if (typeof scanDialog.showModal === 'function') {
+          scanDialog.showModal();
+        } else {
+          scanDialog.setAttribute('open', '');
+        }
+      }
+
+      function closeScanDialog() {
+        if (typeof scanDialog.close === 'function') {
+          scanDialog.close();
+        } else {
+          scanDialog.removeAttribute('open');
+          if (scanOpener && typeof scanOpener.focus === 'function') {
+            scanOpener.focus();
+          }
+        }
+      }
+
+      function applyScannedRows(mode) {
+        if (scanDraftRows.length === 0) return;
+        undoSnapshot = rows.map((r) => ({ ...r }));
+        const fresh = scanDraftRows.map((d) => engine.createRow({
+          subject: String(d.subject || '').trim(),
+          units: String(d.units ?? '3').trim() || '3',
+          grade: String(d.grade || '').trim(),
+        }));
+
+        if (mode === 'append') {
+          const existingNonEmpty = rows.filter((r) => r.subject.trim() !== '' || r.grade !== '');
+          rows = [...existingNonEmpty, ...fresh];
+        } else {
+          rows = fresh;
+        }
+        persist();
+        renderRows();
+        renderSummary();
+        closeScanDialog();
+        const verb = mode === 'append' ? 'Added' : 'Imported';
+        showNotice(`${verb} ${fresh.length} subject${fresh.length === 1 ? '' : 's'} from ArchersHub scan.`, true);
+        announce(`${verb} ${fresh.length} scanned subjects.`);
+      }
+
+      scanGradesBtn.addEventListener('click', openScanDialog);
+      closeScanX.addEventListener('click', closeScanDialog);
+      closeScanBtn.addEventListener('click', closeScanDialog);
+      scanDialog.addEventListener('click', (e) => {
+        if (e.target === scanDialog) closeScanDialog();
+      });
+      scanDialog.addEventListener('close', () => {
+        if (scanOpener && typeof scanOpener.focus === 'function') {
+          scanOpener.focus();
+        }
+      });
+
+      scanModeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearScanError();
+          setScanMode(btn.dataset.scanMode);
+        });
+      });
+
+      scanFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleScreenshotFile(file);
+      });
+
+      scanDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        scanDropzone.dataset.dragging = 'true';
+      });
+      scanDropzone.addEventListener('dragleave', () => {
+        scanDropzone.dataset.dragging = 'false';
+      });
+      scanDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        scanDropzone.dataset.dragging = 'false';
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleScreenshotFile(file);
+      });
+
+      document.addEventListener('paste', (e) => {
+        if (!scanDialog.open) return;
+        const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+        const imgItem = items.find((item) => item.type && item.type.startsWith('image/'));
+        if (imgItem) {
+          e.preventDefault();
+          const file = imgItem.getAsFile();
+          if (file) handleScreenshotFile(file);
+        }
+      });
+
+      scanParseTextBtn.addEventListener('click', () => {
+        clearScanError();
+        const raw = scanPasteInput.value || '';
+        if (!raw.trim()) {
+          showScanError('Paste your copied grades table first.');
+          return;
+        }
+        scanDraftRows = engine.parseArchersHubText(raw);
+        scanExpectedSummary = engine.extractExpectedSummaryFromText(raw);
+        const detectedTerm = engine.extractTermLabelFromText(raw);
+        if (detectedTerm && !receiptTermInput.value.trim()) {
+          receiptTermInput.value = detectedTerm;
+        }
+        renderScanDraftList('');
+        announce(`Detected ${scanDraftRows.length} subjects from pasted text.`);
+      });
+
+      scanAddDraftBtn.addEventListener('click', () => {
+        scanDraftRows.push({ subject: '', units: '3', grade: '', needsReview: false });
+        renderScanDraftList(scanRawPre.textContent);
+        scanReviewList.scrollTop = scanReviewList.scrollHeight;
+      });
+
+      scanAgainBtn.addEventListener('click', () => {
+        scanFileInput.click();
+      });
+
+      scanAppendBtn.addEventListener('click', () => applyScannedRows('append'));
+      scanReplaceBtn.addEventListener('click', () => applyScannedRows('replace'));
+
       addRowBtn.addEventListener('click', addRowAndFocus);
+      loadSampleBtn.addEventListener('click', handleLoadSample);
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.themeChoice, true);
+          announce(`Switched to ${btn.dataset.themeChoice} appearance.`);
+        });
+      });
       receiptBtn.addEventListener('click', openReceiptDialog);
       closeReceiptX.addEventListener('click', closeReceiptDialog);
       closeReceiptBtn.addEventListener('click', closeReceiptDialog);
@@ -2836,6 +4782,7 @@
         undoSnapshot = null;
       });
 
+      initTheme();
       renderRows();
       renderSummary();
     })();
