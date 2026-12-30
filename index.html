@@ -379,6 +379,10 @@
       white-space: nowrap;
     }
 
+    .btn[hidden] {
+      display: none;
+    }
+
     .btn:hover {
       background-color: var(--glass-btn-hover);
       border-color: var(--separator-strong);
@@ -1628,6 +1632,85 @@
       transform: none;
     }
 
+    /* =========================================================================
+       Liquid Glass Install Guide Sheet (PWA Fallback Instructions)
+       ========================================================================= */
+    .install-dialog {
+      width: min(460px, calc(100vw - 24px));
+      max-height: calc(100vh - 32px);
+    }
+
+    .install-body {
+      padding: 16px 18px;
+      background-color: var(--bg-card-subtle);
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .install-lead {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--label-secondary);
+    }
+
+    .install-steps {
+      margin: 0;
+      padding: 14px 16px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-card);
+    }
+
+    .install-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.875rem;
+      line-height: 1.48;
+      color: var(--label-primary);
+    }
+
+    .install-step-num {
+      flex: 0 0 22px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background-color: var(--accent-tint);
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .install-step-text strong {
+      font-weight: 700;
+      color: var(--label-primary);
+    }
+
+    .install-note {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.48;
+      color: var(--label-secondary);
+    }
+
+    .install-note[hidden] {
+      display: none;
+    }
+
     @media (max-width: 600px) {
       .scan-review-row {
         grid-template-columns: 74px minmax(0, 1fr) 44px;
@@ -1889,7 +1972,7 @@
               <span>Light</span>
             </button>
           </div>
-          <button type="button" id="install-app-btn" class="btn btn-secondary" hidden>
+          <button type="button" id="install-app-btn" class="btn btn-secondary">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/>
@@ -2288,6 +2371,37 @@
         </svg>
         <span>Replace subjects</span>
       </button>
+    </div>
+  </dialog>
+
+  <dialog id="install-dialog" class="receipt-dialog install-dialog" aria-labelledby="install-dialog-title">
+    <div class="receipt-dialog-header">
+      <div class="section-heading-row">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </span>
+        <h2 id="install-dialog-title">Install Kwatro</h2>
+      </div>
+      <button type="button" id="close-install-x" class="btn btn-icon-only" aria-label="Close install guide" title="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="install-body">
+      <p id="install-dialog-lead" class="install-lead"></p>
+      <ol id="install-dialog-steps" class="install-steps"></ol>
+      <p id="install-dialog-note" class="install-note" hidden></p>
+    </div>
+
+    <div class="receipt-dialog-footer">
+      <button type="button" id="close-install-btn" class="btn btn-primary">Got it</button>
     </div>
   </dialog>
 
@@ -5132,8 +5246,15 @@
 
       // Progressive Web App install prompt and offline service worker
       const installAppBtn = document.getElementById('install-app-btn');
+      const installDialog = document.getElementById('install-dialog');
+      const installDialogLead = document.getElementById('install-dialog-lead');
+      const installDialogSteps = document.getElementById('install-dialog-steps');
+      const installDialogNote = document.getElementById('install-dialog-note');
+      const closeInstallX = document.getElementById('close-install-x');
+      const closeInstallBtn = document.getElementById('close-install-btn');
       const themeColorMeta = document.getElementById('theme-color-meta');
       let deferredInstallPrompt = null;
+      let installOpener = null;
 
       function syncThemeColorMeta() {
         if (!themeColorMeta) return;
@@ -5143,27 +5264,220 @@
       syncThemeColorMeta();
       themeButtons.forEach((btn) => btn.addEventListener('click', syncThemeColorMeta));
 
+      function isStandaloneApp() {
+        return (
+          (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function syncInstallButtonVisibility() {
+        if (!installAppBtn) return;
+        installAppBtn.hidden = isStandaloneApp();
+      }
+      syncInstallButtonVisibility();
+
+      if (typeof window.matchMedia === 'function') {
+        const standaloneMedia = window.matchMedia('(display-mode: standalone)');
+        if (typeof standaloneMedia.addEventListener === 'function') {
+          standaloneMedia.addEventListener('change', syncInstallButtonVisibility);
+        }
+      }
+
+      function getInstallGuideContent() {
+        const ua = navigator.userAgent || '';
+        const isIOS =
+          /iPhone|iPad|iPod/i.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isAndroid = /Android/i.test(ua);
+        const isFirefox = /Firefox|FxiOS/i.test(ua);
+        const isMacSafari =
+          !isIOS &&
+          /Macintosh/i.test(ua) &&
+          /Safari/i.test(ua) &&
+          !/Chrome|Chromium|Edg|OPR|Brave/i.test(ua);
+        const isIOSNonSafari = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+
+        if (window.location.protocol === 'file:') {
+          return {
+            lead: 'You are viewing Kwatro from a local file. Open it over HTTPS or localhost to install it as an offline app:',
+            steps: [
+              ['Open the hosted ', 'Kwatro web link', ' in Chrome, Edge, or Safari — or run ', 'Open Calculator.cmd', ' (Windows) / ', 'Launch Calculator.command', ' (macOS).'],
+              ['Click ', 'Install App', ' again once the page opens over HTTPS or localhost.'],
+            ],
+            note: 'Browsers only allow web app installation on HTTPS or localhost URLs.',
+          };
+        }
+
+        if (isIOS) {
+          const steps = isIOSNonSafari
+            ? [
+                ['Open this page in ', 'Safari', ' (Apple only allows Home Screen app installs from Safari).'],
+                ['Tap the ', 'Share', ' button (square with an up arrow) in Safari’s toolbar.'],
+                ['Scroll down and tap ', 'Add to Home Screen', ', then tap ', 'Add', '.'],
+              ]
+            : [
+                ['Tap the ', 'Share', ' button (square with an up arrow) in Safari’s toolbar.'],
+                ['Scroll down and tap ', 'Add to Home Screen', '.'],
+                ['Tap ', 'Add', ' in the top-right corner to install Kwatro.'],
+              ];
+          return {
+            lead: 'Add Kwatro to your Home Screen for full-screen, offline access:',
+            steps,
+            note: 'Once added, open Kwatro from your Home Screen icon and it will run like a native app.',
+          };
+        }
+
+        if (isAndroid) {
+          return {
+            lead: 'Install Kwatro on your phone for a Home Screen icon and offline access:',
+            steps: [
+              ['Tap your browser’s ', 'menu button (⋮)', ' in the top-right corner.'],
+              ['Tap ', 'Install app', ' or ', 'Add to Home screen', '.'],
+              ['Tap ', 'Install', ' to confirm.'],
+            ],
+            note: 'If Kwatro is already installed, you can open it directly from your app drawer or Home Screen.',
+          };
+        }
+
+        if (isMacSafari) {
+          return {
+            lead: 'Add Kwatro to your Mac Dock as a standalone offline app:',
+            steps: [
+              ['In Safari’s menu bar, click ', 'File → Add to Dock…', ' (or click ', 'Share → Add to Dock', ').'],
+              ['Click ', 'Add', ' to save Kwatro to your Dock.'],
+            ],
+            note: '',
+          };
+        }
+
+        if (isFirefox) {
+          return {
+            lead: 'Firefox does not support 1-click web app installs directly:',
+            steps: [
+              ['Open Kwatro in ', 'Chrome', ', ', 'Edge', ', or ', 'Brave', ' to install it as a standalone desktop app.'],
+              ['Or bookmark this page — Kwatro still saves locally for offline use in Firefox.'],
+            ],
+            note: '',
+          };
+        }
+
+        return {
+          lead: 'Install Kwatro as a standalone offline desktop app from your browser:',
+          steps: [
+            ['Click the ', 'Install icon', ' on the right side of your browser’s address bar.'],
+            ['Or open the browser menu (', '⋮', ' or ', '⋯', ') → ', 'Cast, save, and share', ' / ', 'Apps', ' → ', 'Install Kwatro', '.'],
+            ['Click ', 'Install', ' to confirm.'],
+          ],
+          note: 'If you do not see an Install option, Kwatro may already be installed — check your Start Menu, Applications folder, or browser Apps list.',
+        };
+      }
+
+      function renderInstallGuide() {
+        if (!installDialogLead || !installDialogSteps || !installDialogNote) return;
+        const guide = getInstallGuideContent();
+        installDialogLead.textContent = guide.lead;
+        installDialogSteps.textContent = '';
+
+        guide.steps.forEach((parts, idx) => {
+          const li = document.createElement('li');
+          li.className = 'install-step';
+
+          const num = document.createElement('span');
+          num.className = 'install-step-num';
+          num.setAttribute('aria-hidden', 'true');
+          num.textContent = String(idx + 1);
+
+          const text = document.createElement('span');
+          text.className = 'install-step-text';
+          parts.forEach((segment, partIdx) => {
+            if (partIdx % 2 === 1) {
+              const strong = document.createElement('strong');
+              strong.textContent = segment;
+              text.appendChild(strong);
+            } else {
+              text.appendChild(document.createTextNode(segment));
+            }
+          });
+
+          li.appendChild(num);
+          li.appendChild(text);
+          installDialogSteps.appendChild(li);
+        });
+
+        if (guide.note) {
+          installDialogNote.textContent = guide.note;
+          installDialogNote.hidden = false;
+        } else {
+          installDialogNote.textContent = '';
+          installDialogNote.hidden = true;
+        }
+      }
+
+      function openInstallDialog() {
+        if (!installDialog) return;
+        installOpener = document.activeElement;
+        renderInstallGuide();
+        if (typeof installDialog.showModal === 'function') {
+          installDialog.showModal();
+        } else {
+          installDialog.setAttribute('open', '');
+        }
+      }
+
+      function closeInstallDialog() {
+        if (!installDialog) return;
+        if (typeof installDialog.close === 'function') {
+          installDialog.close();
+        } else {
+          installDialog.removeAttribute('open');
+          if (installOpener && typeof installOpener.focus === 'function') {
+            installOpener.focus();
+          }
+        }
+      }
+
+      if (closeInstallX) closeInstallX.addEventListener('click', closeInstallDialog);
+      if (closeInstallBtn) closeInstallBtn.addEventListener('click', closeInstallDialog);
+      if (installDialog) {
+        installDialog.addEventListener('click', (e) => {
+          if (e.target === installDialog) closeInstallDialog();
+        });
+        installDialog.addEventListener('close', () => {
+          if (installOpener && typeof installOpener.focus === 'function') {
+            installOpener.focus();
+          }
+        });
+      }
+
       window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         deferredInstallPrompt = event;
-        if (installAppBtn) installAppBtn.hidden = false;
+        syncInstallButtonVisibility();
       });
 
       if (installAppBtn) {
         installAppBtn.addEventListener('click', async () => {
-          if (!deferredInstallPrompt) return;
-          deferredInstallPrompt.prompt();
-          try {
-            await deferredInstallPrompt.userChoice;
-          } catch {}
-          deferredInstallPrompt = null;
-          installAppBtn.hidden = true;
+          if (deferredInstallPrompt) {
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            try {
+              promptEvent.prompt();
+              const choice = await promptEvent.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                installAppBtn.hidden = true;
+              }
+              return;
+            } catch {}
+          }
+          openInstallDialog();
         });
       }
 
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         if (installAppBtn) installAppBtn.hidden = true;
+        closeInstallDialog();
         announce('Kwatro installed for offline use.');
       });
 
